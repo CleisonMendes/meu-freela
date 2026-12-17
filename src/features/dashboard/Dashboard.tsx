@@ -12,6 +12,10 @@ import {
   paymentLines, summarizePayments, sumTotals,
 } from "../../lib/reports";
 import "./dashboard.css";
+import "./admin-premium.css";
+import AdvancedFinance from "./AdvancedFinance";
+import { reconcilePaymentLines } from "../../lib/reconciliation";
+import "../payments/finance-extras.css";
 
 interface Props {
   data: AppData;
@@ -41,7 +45,9 @@ export default function Dashboard({ data, setData }: Props) {
   const range = periodRange(period, today, custom);
   const days = closedDays(data, range.from, range.to);
   const totals = sumTotals(days);
-  const pay = summarizePayments(paymentLines(data, today, range.from, range.to));
+  const periodPaymentLines = paymentLines(data, today, range.from, range.to);
+  const pay = summarizePayments(periodPaymentLines);
+  const reconciliation = reconcilePaymentLines(periodPaymentLines);
   const waiters = aggregateByMember(days)
     .filter((r) => r.role === "Garçom" && r.salesCents > 0)
     .sort((a, b) => b.salesCents - a.salesCents);
@@ -86,7 +92,24 @@ export default function Dashboard({ data, setData }: Props) {
 
   return (
     <>
-      <section className="content-card">
+      <section className="admin-hero" aria-label="Resumo da operação">
+        <div className="admin-hero-copy">
+          <span className="admin-hero-kicker">VISÃO DA GESTÃO · MEU FREELA</span>
+          <h2>Seu estabelecimento, sob controle<span aria-hidden="true"> ✦</span></h2>
+          <p>Acompanhe o movimento da equipe, os ganhos e os pagamentos no período selecionado.</p>
+          <div className="admin-hero-chips">
+            <span>{days.length} dia(s) fechado(s)</span>
+            <span>{formatDate(range.from)} — {formatDate(range.to)}</span>
+          </div>
+        </div>
+        <div className="admin-hero-side" aria-label="Resumo financeiro do período">
+          <span>VENDAS NO PERÍODO</span>
+          <strong>{formatCents(totals.salesCents)}</strong>
+          <small>Equipe: {formatCents(totals.totalCents)} em ganhos</small>
+        </div>
+      </section>
+      <div className="admin-section-label"><span>OPERAÇÃO</span><h3>Indicadores e desempenho</h3></div>
+      <section className="content-card admin-period-panel">
         <div className="section-heading">
           <div>
             <span className="eyebrow">PAINEL</span>
@@ -113,12 +136,12 @@ export default function Dashboard({ data, setData }: Props) {
         )}
       </section>
 
-      <section className="stats-grid dashboard-stats">
+      <section className="stats-grid dashboard-stats admin-stat-grid">
         <StatCard label="Total vendido" value={formatCents(totals.salesCents)} hint="Vendas da equipe" />
         <StatCard label="Ganhos totais da equipe" value={formatCents(totals.totalCents)} hint="Conquistado, não necessariamente pago" />
         <StatCard label="Valores fixos" value={formatCents(totals.fixedCents)} hint="Diárias de quem trabalhou" />
         <StatCard label="Bônus de garçons" value={formatCents(totals.bonusCents)} hint="Pagos ou devidos" />
-        <StatCard label="Comissão coletiva" value={formatCents(totals.commissionCents)} hint="10% das vendas" />
+        <StatCard label="Comissão coletiva" value={formatCents(totals.commissionCents)} hint="Taxa desativada para novos fechamentos; histórico preservado" />
         <StatCard label="Caixinhas" value={formatCents(totals.tipsCents)} hint="Informadas por cada pessoa" />
         <StatCard label="Dias trabalhados" value={String(days.length)} hint="Dias fechados no período" />
         <StatCard label="Pagamentos realizados" value={formatCents(pay.paidCents)} hint="Confirmados manualmente" />
@@ -126,7 +149,22 @@ export default function Dashboard({ data, setData }: Props) {
         <StatCard label="Pagamentos atrasados" value={formatCents(pay.overdueCents)} hint={`${pay.overdueCount} pagamento(s) vencido(s)`} />
       </section>
 
-      <section className="chart-grid">
+      <section className="content-card mf232-check" aria-label="Conferência financeira do período">
+        <div className="mf232-check-heading"><strong>Conferência dos pagamentos</strong>
+          <small>Valores de dias fechados no período selecionado</small></div>
+        <div className="mf232-check-grid">
+          <div><span>Ganhos conquistados</span><strong>{formatCents(reconciliation.earnedCents)}</strong></div>
+          <div><span>Pagamentos registrados</span><strong>{formatCents(reconciliation.paidCents)}</strong></div>
+          <div><span>Saldo a pagar</span><strong>{formatCents(reconciliation.balanceCents)}</strong></div>
+          <div><span>Excesso pago</span><strong>{formatCents(reconciliation.excessCents)}</strong></div>
+        </div>
+        {reconciliation.warnings.length ?
+          <p className="mf232-alert" role="alert">{reconciliation.warnings.length} aviso(s) de conciliação. Confira a aba Pagamentos.</p> :
+          <p className="mf232-ok">Valores conciliados com os fechamentos registrados.</p>}
+      </section>
+
+      <div className="admin-section-label admin-charts-heading"><span>ANÁLISE</span><h3>Evolução e composição</h3></div>
+      <section className="chart-grid admin-chart-grid">
         <div className="content-card"><h4>Evolução diária das vendas</h4><ColumnChart items={dailySales} format={formatCents} /></div>
         <div className="content-card"><h4>Evolução mensal dos ganhos</h4><ColumnChart items={monthly} format={formatCents} /></div>
         <div className="content-card">
@@ -151,6 +189,17 @@ export default function Dashboard({ data, setData }: Props) {
           <BarList items={waiters.map((w) => ({ label: w.name, value: w.salesCents }))} format={formatCents} />
         </div>
       </section>
+
+      <section className="content-card mf-productivity" aria-label="Produtividade dos garçons">
+        <div className="section-heading"><div><span className="eyebrow">PRODUTIVIDADE</span><h3>Desempenho por garçom</h3>
+          <p className="muted">Vendas, metas completas e bônus registrados nos dias fechados do período. Ajustes de bônus já autorizados são preservados.</p></div></div>
+        {waiters.length === 0 ? <p className="muted">Sem vendas de garçons neste período.</p> :
+          <div className="daily-table-wrap"><table className="daily-table"><thead><tr><th>Garçom</th><th>Vendas</th><th>Faixas de R$ 1.000 em vendas</th><th>Bônus conquistado</th><th>Dias trabalhados</th></tr></thead>
+            <tbody>{waiters.map((r) => <tr key={r.memberId}><td>{r.name}</td><td>{formatCents(r.salesCents)}</td>
+              <td>{Math.floor(r.salesCents / 100_000)}</td><td>{formatCents(r.bonusCents)}</td><td>{r.days}</td></tr>)}</tbody></table></div>}
+      </section>
+
+      {staff && <AdvancedFinance data={data} from={range.from} to={range.to} today={today} />}
 
       <section className="content-card">
         <div className="section-heading"><div><span className="eyebrow">COMPARATIVOS</span><h3>Ganhos mês a mês</h3>
