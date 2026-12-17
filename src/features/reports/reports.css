@@ -14,3 +14,13 @@
   .daily-table th, .daily-table td { color: #000 !important; border-bottom: 1px solid #bbb !important; white-space: normal; font-size: 10px; padding: 5px 4px; }
   .muted, .eyebrow { color: #444 !important; }
 }
+/* Impressão limpa independente do tema selecionado. */
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  .mf-admin-reports { color: #111 !important; background: #fff !important; }
+  .mf-admin-reports .report-table { width: 100%; border-collapse: collapse; }
+  .mf-admin-reports .report-table th { background: #e9edf2 !important; color: #111 !important; }
+  .mf-admin-reports .report-table td,
+  .mf-admin-reports .report-table tfoot td { color: #111 !important; background: #fff !important; }
+  .mf-admin-reports .report-table tr { break-inside: avoid; }
+}

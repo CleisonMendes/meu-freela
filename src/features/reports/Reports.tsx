@@ -8,6 +8,8 @@ import {
   STATUS_LABEL, aggregateByMember, closedDays, paymentLines, summarizePayments, sumTotals,
 } from "../../lib/reports";
 import "./reports.css";
+import { reconcilePaymentLines } from "../../lib/reconciliation";
+import "../payments/finance-extras.css";
 
 type Kind = "monthly" | "payments" | "days";
 const KINDS: { id: Kind; label: string }[] = [
@@ -64,10 +66,17 @@ export default function Reports({ data }: { data: AppData }) {
   const today = todayKey();
   const [kind, setKind] = useState<Kind>("monthly");
   const [month, setMonth] = useState(monthKey(today));
-  const table = buildTable(kind, data, month, today);
+  const [query, setQuery] = useState("");
+  const [sort, setSort] = useState<"name" | "reverse">("name");
+  const originalTable = buildTable(kind, data, month, today);
+  const searched = query.trim().toLocaleLowerCase("pt-BR");
+  const rows = originalTable.rows.filter((r) => !searched || r.some((cell) => cell.toLocaleLowerCase("pt-BR").includes(searched)));
+  const displayedRows = sort === "reverse" ? [...rows].reverse() : rows;
+  const table = { ...originalTable, rows: displayedRows, footer: searched ? undefined : originalTable.footer };
+  const reconciliation = reconcilePaymentLines(paymentLines(data, today, `${month}-01`, `${month}-31`));
 
   return (
-    <section className="content-card">
+    <section className="content-card mf-admin-reports">
       <div className="section-heading no-print">
         <div><span className="eyebrow">RELATÓRIOS</span><h3>{table.title}</h3>
           <p className="muted">Baseado nos fechamentos preservados de cada dia. Nenhum valor é estimado ou inventado.</p></div>
@@ -84,9 +93,18 @@ export default function Reports({ data }: { data: AppData }) {
           </select>
         </label>
         <label>Mês<input type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} /></label>
+        <label>Pesquisar registros<input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Nome, situação ou valor" /></label>
+        <label>Ordem<select value={sort} onChange={(e) => setSort(e.target.value as "name" | "reverse")}><option value="name">Ordem original</option><option value="reverse">Ordem inversa</option></select></label>
       </div>
 
-      <div className="print-only"><h2>Meu Freela Dia 2.0 · {table.title}</h2><p>{table.subtitle}</p></div>
+      <div className="mf232-report-note" role="status">
+        <strong>Conferência do mês:</strong> conquistado {formatCents(reconciliation.earnedCents)},
+        pago {formatCents(reconciliation.paidCents)}, a pagar {formatCents(reconciliation.balanceCents)}.
+        {reconciliation.warnings.length > 0 &&
+          <span className="mf232-alert"> {reconciliation.warnings.length} divergência(s) para revisar em Pagamentos.</span>}
+      </div>
+      <div className="print-only"><h2>Meu Freela · {table.title}</h2><p>{table.subtitle}</p><p>Relatório gerado em {new Date().toLocaleString("pt-BR")}</p></div>
+      {searched && <p className="muted no-print" role="status">{table.rows.length} registro(s) encontrado(s). Totais gerais ocultos durante a pesquisa para não apresentar somas incorretas.</p>}
 
       {table.rows.length === 0 ? (
         <div className="empty-state"><strong>Sem dados</strong><p>Não há dias fechados em {monthName(month)}. Feche o dia em Lançamento diário para gerar relatórios.</p></div>
