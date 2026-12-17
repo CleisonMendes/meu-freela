@@ -133,12 +133,12 @@ dist/
 *backup*.json
 *preview*.json
 Se credenciais ou backups já tiverem sido incluídos em commits anteriores, adicionar .gitignore não os remove do histórico: será necessário corrigir o histórico e, se houver exposição de segredos, rotacionar as credenciais.
-Testes
-O repositório inclui os arquivos:
-- tests/finance.test.ts
-- tests/reports.test.ts
-- tests/cloudmap.test.ts
-Eles cobrem partes das regras financeiras, dos relatórios e do mapeamento de dados. O package.json fornecido não possui um script npm test configurado; por isso, não há um comando de testes documentado como operacional nesta versão.
+## Validação local
+
+Com Node.js 24 e as dependências instaladas por `npm ci`, execute `npm test` e `npm run build`. A suíte usa dados fictícios para verificar cálculo de ganhos, pagamentos, conciliação, relatórios e mapeamento. Ela não acessa o Supabase.
+
+Para testar a interface local, use `npm run dev` em uma cópia sem variáveis do Supabase. Cadastre um garçom, marque presença e informe R$ 2.000 em vendas e R$ 20 em caixinhas. Com os valores padrão, confira o total de R$ 220 no fechamento. Um pagamento de R$ 80 deve deixar R$ 140 pendentes.
+
 Uso pretendido
 Projeto desenvolvido para organizar e acompanhar atividades de trabalho freelancer. A publicação inicial é destinada a um piloto controlado, com usuários autorizados, antes de ampliar a utilização com dados reais.
 Autoria
