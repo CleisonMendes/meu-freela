@@ -1,3 +1,4 @@
+import { version } from "../package.json";
 const Establishments = lazy(() => import("./features/establishments/Establishments"));
 import type { JobRole } from "./features/establishments/RoleSettings";
 const RoleSettings = lazy(() => import("./features/establishments/RoleSettings"));
@@ -343,11 +344,11 @@ function Workspace({ me, cloud, signOut }: { me: Me; cloud: boolean; signOut: ()
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-mark"><HardHat size={22} /></div>
-          <div><strong>Meu Freela</strong><span>Versão 2.3.4</span></div>
+          <div><strong>Meu Freela</strong><span>Versão {version}</span></div>
         </div>
         <div className="workspace-label">MENU PRINCIPAL</div>
         <nav>
-          {navigation.filter((item) => memberPortal ? (item.id === "portal" || item.id === "schedule" || item.id === "my-payments" || item.id === "notifications") : (item.id !== "portal" && item.id !== "my-payments" && (!["access", "roles"].includes(item.id) || (cloud && canManageAccess(me))) && (item.id !== "establishments" || me.access === "creator") && (item.id !== "audit" || cloud))).map(({ id, label, icon: Icon }) => (
+          {navigation.filter((item) => memberPortal ? (item.id === "portal" || item.id === "schedule" || item.id === "my-payments" || item.id === "notifications") : (item.id !== "portal" && item.id !== "my-payments" && (!["access", "roles"].includes(item.id) || (cloud && canManageAccess(me))) && (item.id !== "establishments" || me.access === "creator") && (cloud || (item.id !== "audit" && item.id !== "notifications")))).map(({ id, label, icon: Icon }) => (
             <button key={id} className={`nav-item ${section === id ? "active" : ""}`} aria-current={section === id ? "page" : undefined} onClick={() => setSection(id)}>
               <Icon size={18} /><span>{label}</span>
             </button>
@@ -487,7 +488,7 @@ function Workspace({ me, cloud, signOut }: { me: Me; cloud: boolean; signOut: ()
               if (latest.current !== synced.current) throw new Error("Aguarde a sincronização dos dados e tente novamente.");
             }} />
         )}
-        <footer>Meu Freela Dia 2.0 <span>•</span> Versão 2.3.0</footer>
+        <footer>Meu Freela <span>•</span> Versão {version}</footer>
         </Suspense>
       </main>
     </div>
