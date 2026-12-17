@@ -1,0 +1,67 @@
+.mf22-audit > label {
+  display: grid;
+  max-width: 320px;
+  gap: 6px;
+  margin: 16px 0;
+}
+
+.mf22-audit-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.mf22-audit-stats > div,
+.mf22-audit-list article {
+  border: 1px solid rgba(125, 163, 210, .28);
+  border-radius: 12px;
+  padding: 12px;
+  display: grid;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+
+.mf22-audit-stats dd {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.mf22-audit-list {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 12px;
+  border-inline-start: 2px solid rgba(125, 163, 210, .28);
+}
+
+.mf22-audit-list time,
+.mf22-audit-list small {
+  font-size: .8rem;
+  opacity: .75;
+}
+
+.mf22-audit-list summary {
+  cursor: pointer;
+}
+
+.mf22-audit-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: 12px;
+  margin: 8px 0 0;
+  padding: 12px;
+  border: 1px solid rgba(125, 163, 210, .22);
+  border-radius: 8px;
+}
+
+.mf22-audit-details dt {
+  font-size: .8rem;
+}
+
+.mf22-audit-details dd {
+  margin: 4px 0 0;
+  font-weight: 600;
+}

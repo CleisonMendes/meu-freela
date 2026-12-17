@@ -9,7 +9,11 @@ export interface ReportTable {
 /** CSV para Excel brasileiro: separador ";", BOM UTF-8 e valores sem "R$". */
 export function toCsv(table: ReportTable): string {
   const clean = (cell: string) => cell.replace(/^R\$[\s\u00a0]*/, "").replace(/\u00a0/g, " ");
-  const escape = (cell: string) => (/[;"\r\n]/.test(cell) ? `"${cell.replace(/"/g, '""')}"` : cell);
+  // Protege a abertura no Excel contra fórmulas embutidas em textos de usuários.
+  const escape = (cell: string) => {
+    const safe = /^[\s]*[=+@\t\r]/.test(cell) || /^[\s]*-(?!\d)/.test(cell) ? `'${cell}` : cell;
+    return /[;"\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+  };
   const line = (cells: string[]) => cells.map((c) => escape(clean(c))).join(";");
   const out = [table.title, table.subtitle, "", line(table.headers), ...table.rows.map(line)];
   if (table.footer) out.push(line(table.footer));

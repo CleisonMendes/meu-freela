@@ -1,0 +1,9 @@
+/* 2.3.4 — melhorias locais de acessibilidade e uso móvel. */
+.mf-skip-link{position:fixed;top:-90px;left:12px;z-index:9999;padding:12px 18px;background:#ffffff;color:#17283d;border:2px solid #285d91;border-radius:9px}
+.mf-skip-link:focus{top:12px}
+.mf-loading{padding:36px;text-align:center;min-height:120px}
+.mf-productivity{margin-top:20px}
+:where(.app-shell) :is(button,a,input,select,textarea):focus-visible{outline:3px solid #4b8cff;outline-offset:3px}
+:where(.app-shell) button:disabled{cursor:not-allowed}
+@media(max-width:760px){.mf-productivity .daily-table-wrap{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}.daily-toolbar{flex-wrap:wrap}.daily-toolbar input[type="search"]{width:100%;min-width:150px}.mf-productivity .daily-table{min-width:620px}}
+@media print{.mf-skip-link,.mf-theme-picker{display:none!important}}

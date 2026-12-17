@@ -55,3 +55,16 @@ button,input,select{font:inherit}button{cursor:pointer}.app-shell{min-height:100
   .team-filters { width: 100%; }
   .team-filters button { flex: 1; }
 }
+@media screen and (max-width: 700px) {
+  .sidebar .sidebar-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 0 0;
+  }
+  .sidebar-bottom .user-chip { display: none; }
+  .sidebar-bottom .local-status { margin-right: auto; }
+  .sidebar-bottom .backup-button { min-height: 44px; font-size: 12px; }
+}

@@ -4,7 +4,7 @@ import { parseMoney, splitEvenly } from "../src/lib/money";
 import type { ClosingMemberInput } from "../src/financeTypes";
 
 // Regra original da especificação (comissão entre todos os integrantes do fechamento)
-const S = { ...DEFAULT_SETTINGS, requirePresence: false };
+const S = { ...DEFAULT_SETTINGS, commissionRateBps: 1_000, requirePresence: false }; // simula os fechamentos históricos
 
 // Tabela de bônus da especificação (seção 3)
 const table: [string, number][] = [
@@ -70,7 +70,7 @@ members[0].name = "Outro";
 assert.equal(r.snapshot.members[0].name, "Cleison");
 
 // Regra atual do app: só quem está marcado como presente recebe e divide a comissão
-const P = DEFAULT_SETTINGS;
+const P = { ...DEFAULT_SETTINGS, commissionRateBps: 1_000 }; // simula a configuração antiga
 assert.equal(P.requirePresence, true);
 const day = [
   mk("1", "Cleison", "Garçom", 222_900, true),
@@ -95,4 +95,17 @@ assert.equal(none.totals.commissionCents, 0);
 assert.equal(none.totals.bonusCents, 0);
 assert.ok(none.warnings.some((w) => w.includes("Nenhum integrante")));
 
-console.log("OK: todos os testes do motor financeiro passaram.");
+// Nova regra 2.3.1: zero taxa; bônus por faixas completas permanece.
+assert.equal(DEFAULT_SETTINGS.commissionRateBps, 0);
+const current = calcClosing({ date: "2026-12-06", settings: DEFAULT_SETTINGS, members: [
+  mk("w", "Garçom", "Garçom", 217_700, true), mk("c", "Caixa", "Caixa", 0, true),
+] });
+const waiter = current.members.find(m => m.memberId === "w")!;
+assert.equal(current.teamSalesCents, 217_700);
+assert.equal(current.commissionTotalCents, 0);
+assert.equal(current.totals.commissionCents, 0);
+assert.equal(waiter.bonusCents, 10_000);
+assert.equal(waiter.fixedCents, 10_000);
+assert.equal(waiter.totalCents, 20_000); // R$ 200 sem caixinha
+assert.equal(current.members.find(m => m.memberId === "c")!.totalCents, 10_000);
+console.log("OK: testes de bônus, taxa desativada e cálculo histórico passaram.");
