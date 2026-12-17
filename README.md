@@ -1,9 +1,16 @@
-Meu Freela Dia 2.0
+# Meu Freela 2.3.5
 Sistema web para gestão de equipes freelancers, acompanhamento de operações diárias, apuração de ganhos, pagamentos, metas e relatórios.
-Estado do projeto: versão funcional informada pelo autor, em preparação para publicação e uso piloto. A identificação Dia 2.0 é o nome apresentado pela aplicação; o package.json do código analisado ainda declara a versão 0.1.0.
+
+
+## Atualização 2.3.5
+
+A versão reúne escalas, portal do integrante, múltiplos estabelecimentos, auditoria, central de avisos, conciliação financeira, temas e instalação como PWA. O simulador usa valores padrão e não grava lançamentos. O calendário agrupa pagamentos pelo dia do serviço e calcula um saldo estimado a partir dos registros carregados.
+
+Antes de publicar, confira as migrações já aplicadas no Supabase de teste. Para uma base 2.2.5 com as cinco primeiras migrações, revise a migração de estabelecimentos em [supabase/migrations](supabase/migrations) e a função [manage-access](supabase/functions/manage-access/index.ts). Faça backup antes de migrar. Teste o isolamento entre empresas e confira os saldos históricos antes de usar em produção.
+
 
 Visão geral
-O Meu Freela Dia 2.0 reúne a gestão de integrantes, lançamentos de vendas e presença, cálculos de ganhos e acompanhamento de pagamentos em uma interface web. Foi desenvolvido para apoiar uma operação real de trabalho freelancer, com possibilidade de uso compartilhado por usuários autorizados quando conectado ao Supabase.
+O Meu Freela reúne a gestão de integrantes, lançamentos de vendas e presença, cálculos de ganhos e acompanhamento de pagamentos em uma interface web. Foi desenvolvido para apoiar uma operação real de trabalho freelancer, com possibilidade de uso compartilhado por usuários autorizados quando conectado ao Supabase.
 Funcionalidades implementadas
 Equipe
 - Cadastro de integrantes nas funções Garçom, Caixa, Bar e Cozinha.
@@ -22,12 +29,12 @@ Lançamento diário e fechamento
 Cálculo financeiro
 O motor financeiro trabalha com centavos inteiros, para evitar imprecisões de cálculo com valores monetários.
 - Valor fixo por diária trabalhada.
-- Comissão coletiva sobre vendas.
+- Comissão coletiva preservada nos fechamentos históricos.
 - Bônus de garçons por faixas de vendas.
 - Caixinhas individuais.
 - Cálculo dos ganhos por integrante e dos totais da equipe.
 - Parâmetros de cálculo armazenados no fechamento.
-Os valores padrão previstos nos tipos do sistema são R$ 100,00 por diária, 10% de comissão coletiva e R$ 50,00 de bônus por faixa completa de R$ 1.000,00 em vendas. As regras aplicáveis a cada fechamento são determinadas pelas configurações utilizadas no cálculo, incluindo o critério de presença.
+Os valores padrão previstos nos tipos do sistema são R$ 100,00 por diária, 0% de comissão coletiva nos novos fechamentos e R$ 50,00 de bônus por faixa completa de R$ 1.000,00 em vendas. As regras aplicáveis a cada fechamento são determinadas pelas configurações utilizadas no cálculo, incluindo o critério de presença.
 Pagamentos
 - Controle de valores conquistados, pagos e pendentes.
 - Registro de pagamentos parciais ou integrais.
