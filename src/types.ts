@@ -1,7 +1,7 @@
 import type { DayRecord } from "./dayTypes";
 import type { GoalSettings, PaymentRecord } from "./paymentTypes";
 
-export type Role = "Garçom" | "Caixa" | "Bar" | "Cozinha";
+export type Role = string;
 
 export interface TeamMember {
   id: string;
