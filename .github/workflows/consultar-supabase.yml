@@ -1,0 +1,28 @@
+name: Consultar Supabase
+on:
+  schedule:
+    - cron: '17 12 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  consultar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verificar leitura de members
+        env:
+          URL: ${{ secrets.VITE_SUPABASE_URL }}
+          KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${URL:?Configure VITE_SUPABASE_URL}"
+          : "${KEY:?Configure VITE_SUPABASE_ANON_KEY}"
+          [[ "$URL" =~ ^https://[a-z0-9-]+\.supabase\.co/?$ ]] || { echo "URL inválida"; exit 1; }
+          status=$(curl -sS --retry 2 --max-time 25 --connect-timeout 10 \
+            -H "apikey: $KEY" -o /dev/null -w '%{http_code}' \
+            "${URL%/}/rest/v1/members?select=id&limit=1")
+          echo "Supabase HTTP $status"
+          [[ "$status" == 200 || "$status" == 206 ]]
