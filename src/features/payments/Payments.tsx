@@ -1,3 +1,4 @@
+import { cloudEnabled } from "../../lib/supabase";
 import { isStaff, useMe } from "../../auth/access";
 import { Fragment, useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import type { AppData } from "../../types";
@@ -218,7 +219,7 @@ export default function Payments({ data, setData }: Props) {
           </table>
         </div>
       )}
-      {staff && <PaymentFollowUpAdmin />}
+      {staff && cloudEnabled && <PaymentFollowUpAdmin />}
     </section>
   );
 }
