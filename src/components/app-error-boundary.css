@@ -1,0 +1,11 @@
+/* Fallback auto-suficiente mesmo que a folha de temas não carregue */
+.mf235-error-page{min-height:100vh;display:grid;place-items:center;padding:24px;background:#f2f5f9;color:#1a2a3b;font-family:system-ui,sans-serif}
+.mf235-error-card{max-width:540px;width:100%;padding:28px;background:#fff;border:1px solid #d4dfe9;border-radius:18px;box-shadow:0 12px 36px #122c4620}
+.mf235-error-kicker{letter-spacing:.16em;font-size:11px;font-weight:750;color:#285d91}
+.mf235-error-card h1{font-size:24px;line-height:1.25;margin:13px 0}.mf235-error-card p{line-height:1.55}
+.mf235-error-actions{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}.mf235-error-actions button{background:#285d91;color:white;border:0;border-radius:9px;padding:11px 14px;cursor:pointer}.mf235-error-actions button+button{background:#e8eff7;color:#213852}
+.mf235-error-help{font-size:12px;color:#536579}
+:root:not([data-theme="snow"]):not([data-theme="sand"]) .mf235-error-page{background:#0b1321;color:#eaf0fb}
+:root:not([data-theme="snow"]):not([data-theme="sand"]) .mf235-error-card{background:#17243b;color:#eaf0fb;border-color:#354965}
+:root:not([data-theme="snow"]):not([data-theme="sand"]) .mf235-error-card h1{color:#eaf0fb}
+:root:not([data-theme="snow"]):not([data-theme="sand"]) .mf235-error-help{color:#b8c4d6}
