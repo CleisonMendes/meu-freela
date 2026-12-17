@@ -5,7 +5,7 @@ import { assertCents, splitEvenly } from "./money";
 
 export const DEFAULT_SETTINGS: FinanceSettings = {
   dailyFixedCents: 10_000,
-  commissionRateBps: 1_000,
+  commissionRateBps: 0, // Taxa de serviço de 10% desativada para novos fechamentos.
   bonusStepCents: 100_000,
   bonusPerStepCents: 5_000,
   requirePresence: true,
