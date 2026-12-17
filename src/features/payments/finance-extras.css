@@ -1,0 +1,11 @@
+/* Meu Freela 2.3.2 — conferência somente leitura e acessibilidade móvel */
+.mf232-check{margin:18px 0;padding:20px;border:1px solid rgba(130,163,211,.25);border-radius:16px;background:rgba(36,51,75,.35)}
+.mf232-check-heading{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.mf232-check-heading small{opacity:.8}
+.mf232-check-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.mf232-check-grid>div{display:flex;flex-direction:column;gap:7px;min-width:0;padding:12px;border-radius:11px;border:1px solid rgba(130,163,211,.22);background:rgba(15,26,44,.35)}
+.mf232-check-grid span{font-size:12px;opacity:.83}.mf232-check-grid strong{font-size:clamp(16px,2vw,22px);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.mf232-ok{color:#71d5ac;font-size:13px;margin:12px 0 0}.mf232-alert{color:#f5c49a;font-size:13px;margin:12px 0 0}.mf232-alert ul{margin:8px 0 0;padding-left:20px}.mf232-report-note{margin:12px 0;padding:12px;border-radius:10px;border:1px solid rgba(130,163,211,.23);font-size:13px;line-height:1.7}
+@media(max-width:900px){.mf232-check-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.mf232-check{padding:12px}.mf232-check-grid{grid-template-columns:1fr 1fr;gap:8px}.mf232-check-grid>div{padding:10px}.mf-admin-payments .pay-actions{min-width:180px}.mf-admin-payments .pay-actions button{white-space:normal;min-height:42px}.mf-admin-payments .pay-form{max-width:100%}.mf-admin-payments .pay-form input{max-width:100%}.mf-admin-payments .daily-table-wrap,.mf-admin-reports .daily-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}.mf-admin-payments .daily-toolbar,.mf-admin-reports .daily-toolbar{flex-wrap:wrap}}
+@media(max-width:390px){.mf232-check-grid{grid-template-columns:1fr}}
