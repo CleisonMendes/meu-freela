@@ -1,4 +1,4 @@
-import { supabase } from "../lib/supabase";
+import { selectedEstablishmentId, supabase } from "../lib/supabase";
 import type { AccessLevel } from "../auth/access";
 
 export interface AccessRow {
@@ -15,7 +15,7 @@ export interface AccessRow {
 export interface NewAccess {
   email: string;
   password: string;
-  access: "manager" | "member";
+  access: "owner" | "manager" | "member";
   memberId: string | null;
   sendEmail: boolean;
 }
@@ -32,7 +32,7 @@ const NOT_PUBLISHED = "A função manage-access ainda não foi publicada no Supa
 async function call<T>(action: string, payload: Record<string, unknown> = {}): Promise<T> {
   if (!supabase) throw new Error("A nuvem não está configurada.");
   const { data, error } = await supabase.functions.invoke("manage-access", {
-    body: { action, ...payload },
+    body: { action, establishmentId: selectedEstablishmentId, ...payload },
   });
   if (error) {
     // Erros HTTP da função trazem a resposta em error.context
@@ -76,3 +76,5 @@ export const setAccessPassword = (userId: string, password: string, sendEmail: b
 
 /** A própria pessoa define a senha definitiva (primeiro acesso). */
 export const changeOwnPassword = (password: string) => call<{ ok: true }>("change_own_password", { password });
+export const setAccessRole = (userId: string, access: "manager" | "member") =>
+  call<{ ok: true }>("set_role", { userId, access });

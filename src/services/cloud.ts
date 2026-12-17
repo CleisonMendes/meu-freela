@@ -46,7 +46,7 @@ async function run(op: Op): Promise<void> {
       return;
     }
     case "upsert": {
-      const { error } = await db.from(op.table).upsert(op.rows, { onConflict: op.onConflict });
+      const { error } = await db.from(op.table).upsert(op.rows, { onConflict: op.onConflict, defaultToNull: false });
       if (error) throw error;
       return;
     }
