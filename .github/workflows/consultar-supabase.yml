@@ -3,15 +3,13 @@ on:
   schedule:
     - cron: '17 12 * * *'
   workflow_dispatch:
-
 permissions: {}
-
 jobs:
   consultar:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Verificar leitura de members
+      - name: Verificar conexão sem retornar registros
         env:
           URL: ${{ secrets.VITE_SUPABASE_URL }}
           KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
@@ -21,8 +19,8 @@ jobs:
           : "${URL:?Configure VITE_SUPABASE_URL}"
           : "${KEY:?Configure VITE_SUPABASE_ANON_KEY}"
           [[ "$URL" =~ ^https://[a-z0-9-]+\.supabase\.co/?$ ]] || { echo "URL inválida"; exit 1; }
-          status=$(curl -sS --retry 2 --max-time 25 --connect-timeout 10 \
+          status=$(curl --head -sS --retry 2 --max-time 25 --connect-timeout 10 \
             -H "apikey: $KEY" -o /dev/null -w '%{http_code}' \
-            "${URL%/}/rest/v1/members?select=id&limit=1")
+            "${URL%/}/rest/v1/payment_plans?select=id&id=is.null&limit=1")
           echo "Supabase HTTP $status"
           [[ "$status" == 200 || "$status" == 206 ]]
