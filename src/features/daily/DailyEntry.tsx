@@ -26,7 +26,7 @@ export default function DailyEntry({ data, setData }: Props) {
   const closed = Boolean(closing);
   const prettyDate = new Date(`${date}T12:00:00`).toLocaleDateString("pt-BR");
 
-  // Dia aberto: só integrantes ATIVOS entram na divisão da comissão.
+  // Dia aberto: usa os integrantes ativos; a taxa coletiva está desativada.
   // Dia fechado: usa a foto guardada no fechamento.
   const roster: RosterMember[] = useMemo(
     () =>
@@ -131,7 +131,7 @@ export default function DailyEntry({ data, setData }: Props) {
   const manualTotal = record.teamSalesCents !== undefined;
 
   return (
-    <section className="content-card">
+    <section className="content-card mf-admin-daily">
       <div className="section-heading">
         <div>
           <span className="eyebrow">OPERAÇÃO DO DIA</span>
@@ -193,7 +193,7 @@ export default function DailyEntry({ data, setData }: Props) {
           )}
         </div>
       </div>
-      <p className="muted">Só quem estiver marcado como "Trabalhou" recebe fixo, bônus e comissão. A comissão coletiva é dividida entre os marcados.</p>
+      <p className="muted">Só quem estiver marcado como "Trabalhou" recebe fixo, bônus e caixinha. A taxa de serviço de 10% está desativada; o bônus dos garçons continua sendo R$ 50 por cada R$ 1.000 completos em vendas.</p>
 
       {live.error && <div className="daily-warnings"><p>{live.error}</p></div>}
       {roster.length === 0 && !closed && (
@@ -270,8 +270,8 @@ export default function DailyEntry({ data, setData }: Props) {
           </div>
 
           <div className="stats-grid daily-summary">
-            <div className="stat-card"><div className="stat-top"><span>Vendas da equipe</span></div><strong>{formatCents(result.teamSalesCents)}</strong><small>Base da comissão coletiva</small></div>
-            <div className="stat-card"><div className="stat-top"><span>Comissão coletiva (10%)</span></div><strong>{formatCents(result.commissionTotalCents)}</strong><small>{result.eligibleCount > 0 ? `Dividida entre ${result.eligibleCount} integrante(s)` : "Marque quem trabalhou para dividir"}</small></div>
+            <div className="stat-card"><div className="stat-top"><span>Vendas da equipe</span></div><strong>{formatCents(result.teamSalesCents)}</strong><small>Vendas sem taxa de serviço</small></div>
+            <div className="stat-card"><div className="stat-top"><span>Taxa de serviço (desativada)</span></div><strong>{formatCents(result.commissionTotalCents)}</strong><small>Sem cobrança automática nos novos fechamentos</small></div>
             <div className="stat-card"><div className="stat-top"><span>Caixinhas</span></div><strong>{formatCents(result.totals.tipsCents)}</strong><small>Informadas por cada pessoa</small></div>
             <div className="stat-card"><div className="stat-top"><span>Ganhos conquistados</span></div><strong>{formatCents(result.totals.totalCents)}</strong><small>Ainda não é dinheiro recebido</small></div>
           </div>
@@ -296,7 +296,12 @@ export default function DailyEntry({ data, setData }: Props) {
               <div className="dialog-stat"><span>Presentes</span><strong>{presentCount} de {roster.length}</strong></div>
               <div className="dialog-stat"><span>Vendas da equipe</span><strong>{formatCents(result.teamSalesCents)}</strong></div>
               <div className="dialog-stat"><span>Ganhos do dia</span><strong>{formatCents(result.totals.totalCents)}</strong></div>
+              <div className="dialog-stat"><span>Fixos</span><strong>{formatCents(result.totals.fixedCents)}</strong></div>
+              <div className="dialog-stat"><span>Bônus por metas</span><strong>{formatCents(result.totals.bonusCents)}</strong></div>
+              <div className="dialog-stat"><span>Caixinhas</span><strong>{formatCents(result.totals.tipsCents)}</strong></div>
+              <div className="dialog-stat"><span>Comissão coletiva</span><strong>{formatCents(result.totals.commissionCents)}</strong></div>
             </div>
+            {presentCount === 0 && <div className="dialog-alert"><strong>Nenhum integrante presente.</strong><p>Confira a presença antes de confirmar. O fechamento não será bloqueado automaticamente.</p></div>}
             {(result.hasEstimates || result.warnings.length > 0) && (
               <div className="dialog-alert">
                 <strong>Atenção</strong>

@@ -12,7 +12,7 @@ import type { PaymentRecord } from "../src/paymentTypes";
 
 function makeDay(date: string, sales: number): DayRecord {
   const closing = calcClosing({
-    date, settings: DEFAULT_SETTINGS,
+    date, settings: { ...DEFAULT_SETTINGS, commissionRateBps: 1_000 }, // fechamentos históricos da v2.3.0
     members: [
       { memberId: "1", name: "Cleison", role: "Garçom", present: true, salesCents: sales, salesStatus: "confirmed", tipsCents: 0 },
       { memberId: "2", name: "Caixa 1", role: "Caixa", present: true, salesCents: 0, salesStatus: "confirmed", tipsCents: 0 },
@@ -106,4 +106,19 @@ assert.ok(csv.startsWith("\uFEFF"));
 assert.ok(csv.includes('"x;y";1.208,00'));
 assert.ok(csv.includes("Total;1.208,00"));
 
-console.log("OK: testes de pagamentos, metas e relatórios passaram.");
+// Novos fechamentos ficam sem taxa, sem recalcular dados históricos existentes.
+const newDay = {
+  date: "2026-12-06",
+  entries: {},
+  closing: calcClosing({
+    date: "2026-12-06", settings: DEFAULT_SETTINGS,
+    members: [{ memberId: "1", name: "Cleison", role: "Garçom", present: true,
+      salesCents: 217_700, salesStatus: "confirmed", tipsCents: 0 }],
+  }),
+  closedAt: "2026-12-06T23:00:00Z",
+};
+const mixed: AppData = { ...base, days: [...base.days!, newDay] };
+assert.equal(paymentLines(mixed, "2026-12-07", "2026-12-06", "2026-12-06")[0].earnedCents, 20_000);
+assert.equal(d2.closing!.totals.commissionCents, 22_290); // histórico permanece como estava
+assert.equal(newDay.closing.totals.commissionCents, 0);
+console.log("OK: testes de pagamentos, históricos, metas e relatórios passaram.");

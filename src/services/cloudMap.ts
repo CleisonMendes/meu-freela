@@ -195,7 +195,7 @@ export function planChanges(prev: AppData, next: AppData): Op[] {
   const before = goalMap(prev.goals);
   const after = goalMap(next.goals);
   const goalRows = [...after].filter(([key, cents]) => before.get(key) !== cents).map(([key, cents]) => ({ month_key: key, amount_cents: cents }));
-  if (goalRows.length) ops.push({ kind: "upsert", table: "goals", onConflict: "month_key", rows: goalRows });
+  if (goalRows.length) ops.push({ kind: "upsert", table: "goals", onConflict: "establishment_id,month_key", rows: goalRows });
   for (const key of before.keys()) {
     if (!after.has(key)) ops.push({ kind: "delete", table: "goals", match: { month_key: key } });
   }

@@ -1,0 +1,10 @@
+/* Tema 2.3.5 — ajustes isolados, sem mexer no themes-light.css aprovado. */
+:root:is([data-theme="snow"],[data-theme="sand"]) :is(.portal-panel,.portal-kpis article,.mf22-portal-finance article,.pflow,.pflow-row,.pflow-editor,.mf-admin-workspace .portal-panel){background:var(--lt-surface)!important;color:var(--lt-text)!important;border-color:var(--lt-edge)!important}
+:root:is([data-theme="snow"],[data-theme="sand"]) :is(.portal h3,.portal h4,.pflow h3,.pflow h4,.portal-panel strong,.pflow strong){color:var(--lt-text)!important}
+:root:is([data-theme="snow"],[data-theme="sand"]) :is(.portal .muted,.portal-disclaimer,.portal-line span,.portal-line small,.pflow-note){color:var(--lt-muted)!important;opacity:1}
+:root:is([data-theme="snow"],[data-theme="sand"]) :is(.portal-line,.pflow-row){border-color:var(--lt-edge)!important}
+:root:is([data-theme="snow"],[data-theme="sand"]) :is(.portal input,.portal select,.portal textarea,.pflow input,.pflow select,.pflow textarea){color:var(--lt-text)!important;background:var(--lt-surface)!important;border-color:var(--lt-edge)!important}
+:root:is([data-theme="snow"],[data-theme="sand"]) :is(.sync-error,.mf235-validation){color:#8d2631!important}
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf235-error-page{background:var(--lt-page);color:var(--lt-text)}
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf235-error-card{background:var(--lt-surface);color:var(--lt-text);border-color:var(--lt-edge)}
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf235-error-card h1{color:var(--lt-text)}

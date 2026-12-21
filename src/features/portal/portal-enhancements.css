@@ -1,0 +1,28 @@
+/* Meu Freela 2.3.5 — somente portal individual */
+.mf235-personal-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.mf235-personal-tools .portal-panel{min-width:0}
+.mf235-tool-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.mf235-tool-heading h4{margin:0}
+.mf235-tool-heading span{font-size:11px;opacity:.78}
+.mf235-input-label{display:grid;gap:7px;font-size:13px;margin:13px 0}
+.mf235-input-label input{width:100%;max-width:240px;min-height:38px;padding:8px 10px;border:1px solid rgba(130,150,180,.4);border-radius:9px}
+.mf235-summary-line{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid rgba(120,150,180,.18);font-size:13px}
+.mf235-total{font-size:15px;font-weight:700}
+.mf235-validation{color:#d75a5a;font-size:12px}
+.mf235-calendar-sums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.mf235-calendar-sums>div{display:flex;flex-direction:column;gap:5px;padding:10px;border:1px solid rgba(130,150,180,.25);border-radius:10px;min-width:0}
+.mf235-calendar-sums small{font-size:10px;opacity:.78}
+.mf235-calendar-sums strong{font-size:15px;overflow-wrap:anywhere}
+.mf235-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.mf235-weekday{text-align:center;font-size:10px;padding:7px 0;font-weight:700;opacity:.8}
+.mf235-calendar-day{min-height:70px;padding:6px 4px;border:1px solid rgba(120,150,180,.25);border-radius:7px;min-width:0}
+.mf235-calendar-day>strong{display:block;font-size:12px}
+.mf235-calendar-day>small{display:block;font-size:9px;margin-top:5px;overflow-wrap:anywhere}
+.mf235-estimated{color:#dd9b45}.mf235-received{color:#42ba90}
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf235-personal-tools .portal-panel{background:var(--lt-surface)!important;color:var(--lt-text)!important;border-color:var(--lt-edge)!important}
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf235-personal-tools :is(.mf235-calendar-day,.mf235-calendar-sums>div){background:var(--lt-soft);border-color:var(--lt-edge);color:var(--lt-text)}
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf235-personal-tools .mf235-estimated{color:#81500f}
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf235-personal-tools .mf235-received{color:#126e4a}
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf235-personal-tools .mf235-input-label input{background:var(--lt-surface);color:var(--lt-text);border-color:var(--lt-edge)}
+@media(max-width:950px){.mf235-personal-tools{grid-template-columns:1fr}}
+@media(max-width:550px){.mf235-calendar-sums{grid-template-columns:1fr}.mf235-calendar-day{min-height:56px;padding:4px 2px}.mf235-calendar-day>small{font-size:8px}}

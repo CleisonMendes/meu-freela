@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { supabase } from "../lib/supabase";
+import { selectedEstablishmentId, supabase } from "../lib/supabase";
 import type { AccessLevel, Me } from "./access";
 
 type Phase =
@@ -24,29 +24,35 @@ export default function AuthGate({ children }: Props) {
     const client = supabase;
     if (!client) return;
     let active = true;
+    let resolution = 0;
 
-    async function resolve(session: Session | null) {
+    async function resolve(session: Session | null, request: number) {
       if (!client) return;
       if (!session) {
-        if (active) setPhase({ name: "login" });
+        if (active && request === resolution) setPhase({ name: "login" });
         return;
       }
-      const { data, error: queryError } = await client
-        .from("app_users")
-        .select("access, member_id")
-        .eq("user_id", session.user.id)
-        .maybeSingle();
-      if (!active) return;
-      if (queryError || !data) {
-        setPhase({ name: "denied", email: session.user.email ?? "" });
+      const [creator, membership, selectable] = await Promise.all([
+        client.rpc("is_creator"),
+        client.from("app_users").select("access, member_id, establishment_id")
+          .eq("user_id", session.user.id).maybeSingle(),
+        client.from("establishments").select("id, name").order("name"),
+      ]);
+      if (!active || request !== resolution) return;
+      const email = session.user.email ?? "";
+      if (creator.error || membership.error || selectable.error || (!creator.data && !membership.data)) {
+        setPhase({ name: "denied", email });
         return;
       }
+      const establishments = selectable.data ?? [];
+      const id = creator.data ? selectedEstablishmentId : membership.data?.establishment_id;
+      const establishment = establishments.find((item) => item.id === id);
       setPhase({
         name: "ready",
         me: {
-          access: data.access as AccessLevel,
-          memberId: (data.member_id as string | null) ?? null,
-          email: session.user.email ?? "",
+          access: creator.data ? "creator" : membership.data?.access as AccessLevel,
+          memberId: creator.data ? null : membership.data?.member_id ?? null,
+          email, establishments, establishment,
         },
       });
     }
@@ -54,7 +60,8 @@ export default function AuthGate({ children }: Props) {
     const { data: listener } = client.auth.onAuthStateChange((event, session) => {
       if (event === "TOKEN_REFRESHED") return;
       // setTimeout evita deadlock ao consultar o banco dentro do callback de autenticação.
-      window.setTimeout(() => void resolve(session), 0);
+      const request = ++resolution;
+      window.setTimeout(() => void resolve(session, request), 0);
     });
     return () => {
       active = false;

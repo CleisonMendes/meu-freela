@@ -1,35 +1,67 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { version } from "../package.json";
+const Establishments = lazy(() => import("./features/establishments/Establishments"));
+import type { JobRole } from "./features/establishments/RoleSettings";
+const RoleSettings = lazy(() => import("./features/establishments/RoleSettings"));
+import { supabase } from "./lib/supabase";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDownToLine, CalendarDays,
-  ClipboardList, HardHat, LayoutDashboard, Plus, ShieldCheck, Users, Wallet,
-  Pencil, Trash2, Search, History, X, UserRoundX, RotateCcw, LogOut, KeyRound,
+  ClipboardList, HardHat, LayoutDashboard, Plus, ShieldCheck, Users, Wallet, Bell, FileClock,
+  Pencil, Trash2, Search, History, X, UserRoundX, RotateCcw, LogOut, KeyRound, Palette,
 } from "lucide-react";
 import type { AppData, Role, TeamMember, TeamHistoryEvent } from "./types";
 import { ROLES } from "./types";
 import { exportBackup, loadAppData, saveAppData } from "./services/storage";
-import DailyEntry from "./features/daily/DailyEntry";
-import Dashboard from "./features/dashboard/Dashboard";
-import Payments from "./features/payments/Payments";
-import Reports from "./features/reports/Reports";
+const DailyEntry = lazy(() => import("./features/daily/DailyEntry"));
+const Dashboard = lazy(() => import("./features/dashboard/Dashboard"));
+const Payments = lazy(() => import("./features/payments/Payments"));
+const Reports = lazy(() => import("./features/reports/Reports"));
 import { memberHasMovements } from "./lib/reports";
-import { ACCESS_LABEL, AccessContext, isStaff, type Me } from "./auth/access";
+import { ACCESS_LABEL, AccessContext, canManageAccess, isStaff, type Me } from "./auth/access";
 import AuthGate from "./auth/AuthGate";
 import { cloudEnabled } from "./lib/supabase";
 import { describeError, loadCloudData, saveCloudChanges } from "./services/cloud";
 import "./auth/auth.css";
-import AccessManager from "./features/access/AccessManager";
+const AccessManager = lazy(() => import("./features/access/AccessManager"));
 import MustChangeGate from "./auth/MustChangeGate";
+const Schedule = lazy(() => import("./features/schedule/Schedule"));
+const Portal = lazy(() => import("./features/portal/Portal"));
+const PaymentFollowUp = lazy(() => import("./features/portal/PaymentFollowUp"));
+const NotificationCenter = lazy(() => import("./features/notifications/NotificationCenter"));
+const OperationAudit = lazy(() => import("./features/audit/OperationAudit"));
+import "./features/mobile22.css";
+import "./features/usability-234.css";
+import "./features/premium22.css";
+import "./features/admin-suite.css";
+import "./features/admin-detail-224.css";
 
-type Section = "dashboard" | "team" | "daily" | "payments" | "reports" | "access";
+type Section = "establishments" | "roles" | "notifications" | "audit" | "portal" | "my-payments" | "dashboard" | "team" | "schedule" | "daily" | "payments" | "reports" | "access";
 type TeamFilter = "active" | "inactive" | "all";
 
+type VisualTheme = "dark" | "snow" | "sand";
+const THEME_KEY = "meu-freela-visual-theme";
+function readVisualTheme(): VisualTheme {
+  try {
+    const saved = window.localStorage.getItem(THEME_KEY);
+    return saved === "snow" || saved === "sand" ? saved : "dark";
+  } catch { return "dark"; }
+}
+
+
 const navigation: { id: Section; label: string; icon: typeof LayoutDashboard }[] = [
+  { id: "portal", label: "Meu espaço", icon: Users },
+  { id: "notifications", label: "Avisos", icon: Bell },
+  { id: "audit", label: "Auditoria", icon: FileClock },
+  { id: "my-payments", label: "Meus pagamentos", icon: Wallet },
   { id: "dashboard", label: "Visão geral", icon: LayoutDashboard },
   { id: "team", label: "Equipe", icon: Users },
+  { id: "schedule", label: "Escalas", icon: CalendarDays },
   { id: "daily", label: "Lançamento diário", icon: CalendarDays },
   { id: "payments", label: "Pagamentos", icon: Wallet },
   { id: "reports", label: "Relatórios", icon: ClipboardList },
   { id: "access", label: "Acessos", icon: KeyRound },
+  { id: "roles", label: "Funções da equipe", icon: Users },
+  { id: "establishments", label: "Estabelecimentos", icon: HardHat },
 ];
 
 const nowIso = () => new Date().toISOString();
@@ -54,14 +86,22 @@ const EMPTY_DATA: AppData = { version: 1, members: [] };
 type SyncState = "saved" | "saving" | "error";
 
 export default function App() {
-  if (!cloudEnabled) return <Workspace me={LOCAL_ME} cloud={false} signOut={() => undefined} />;
-  return <AuthGate>{(me, signOut) => <MustChangeGate signOut={signOut}><Workspace me={me} cloud signOut={signOut} /></MustChangeGate>}</AuthGate>;
+  if (!cloudEnabled) return <Suspense fallback={<div className="auth-screen" role="status">Carregando aplicativo…</div>}><Workspace me={LOCAL_ME} cloud={false} signOut={() => undefined} /></Suspense>;
+  return <Suspense fallback={<div className="auth-screen" role="status">Carregando aplicativo…</div>}><AuthGate>{(me, signOut) => <MustChangeGate signOut={signOut}>{me.access === "creator" && !me.establishment
+    ? <div className="auth-screen"><Establishments establishments={me.establishments ?? []} signOut={signOut} /></div>
+    : <Workspace key={`${me.email}:${me.establishment?.id}:${me.access}`} me={me} cloud signOut={signOut} />}</MustChangeGate>}</AuthGate></Suspense>;
 }
 
 function Workspace({ me, cloud, signOut }: { me: Me; cloud: boolean; signOut: () => void }) {
   const staff = isStaff(me);
+  const [visualTheme, setVisualTheme] = useState<VisualTheme>(readVisualTheme);
+  useEffect(() => {
+    document.documentElement.dataset.theme = visualTheme;
+    try { window.localStorage.setItem(THEME_KEY, visualTheme); } catch { /* Navegador sem armazenamento disponível. */ }
+  }, [visualTheme]);
   const [data, setData] = useState<AppData>(() => (cloud ? EMPTY_DATA : loadAppData()));
-  const [ready, setReady] = useState(!cloud);
+  const memberPortal = cloud && me.access === "member";
+  const [ready, setReady] = useState(!cloud || memberPortal);
   const [loadError, setLoadError] = useState("");
   const [sync, setSync] = useState<SyncState>("saved");
   const [syncError, setSyncError] = useState("");
@@ -69,7 +109,7 @@ function Workspace({ me, cloud, signOut }: { me: Me; cloud: boolean; signOut: ()
   const synced = useRef(data);
   const queue = useRef<Promise<void>>(Promise.resolve());
   latest.current = data;
-  const [section, setSection] = useState<Section>("dashboard");
+  const [section, setSection] = useState<Section>(memberPortal ? "portal" : "dashboard");
   const [name, setName] = useState("");
   const [role, setRole] = useState<Role>("Garçom");
   const [showForm, setShowForm] = useState(false);
@@ -77,6 +117,29 @@ function Workspace({ me, cloud, signOut }: { me: Me; cloud: boolean; signOut: ()
   const [filter, setFilter] = useState<TeamFilter>("active");
   const [search, setSearch] = useState("");
   const [showHistory, setShowHistory] = useState(false);
+
+  const [jobRoles, setJobRoles] = useState<JobRole[]>(() => cloud ? [] : ROLES.map((name) => ({ name, active: true })));
+  const [rolesError, setRolesError] = useState("");
+  const [resetNotice, setResetNotice] = useState(false);
+  const roles = jobRoles.filter((job) => job.active).map((job) => job.name);
+
+  async function loadRoles() {
+    if (!supabase || !cloud || memberPortal) return;
+    const { data: list, error } = await supabase.from("establishment_roles").select("name, active").order("name");
+    if (error) throw new Error(error.message);
+    setJobRoles(list ?? []);
+    setRolesError("");
+  }
+
+  useEffect(() => {
+    void loadRoles().catch((cause) => setRolesError(cause.message));
+    if (me.establishment && sessionStorage.getItem("meu-freela-reset") === me.establishment.id) {
+      sessionStorage.removeItem("meu-freela-reset");
+      setResetNotice(true);
+    }
+    // The workspace is recreated when the establishment changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function reload(silent = false) {
     const fresh = await loadCloudData();
@@ -89,13 +152,14 @@ function Workspace({ me, cloud, signOut }: { me: Me; cloud: boolean; signOut: ()
 
   // Carga inicial da nuvem
   useEffect(() => {
-    if (!cloud) return;
+    if (!cloud || memberPortal) return;
     reload().then(() => setReady(true)).catch((error) => setLoadError(describeError(error)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cloud]);
 
   // Salvamento: local (navegador) ou nuvem (só as diferenças, em fila)
   useEffect(() => {
+    if (memberPortal) return;
     if (!cloud) {
       saveAppData(data);
       return;
@@ -122,7 +186,7 @@ function Workspace({ me, cloud, signOut }: { me: Me; cloud: boolean; signOut: ()
 
   // Atualiza sozinho (quando não há alterações pendentes) para ver o que os outros lançaram
   useEffect(() => {
-    if (!cloud || !ready) return;
+    if (!cloud || !ready || memberPortal) return;
     const refresh = () => {
       if (document.visibilityState === "visible" && latest.current === synced.current) {
         reload(true).catch(() => undefined);
@@ -156,14 +220,14 @@ function Workspace({ me, cloud, signOut }: { me: Me; cloud: boolean; signOut: ()
 
   function resetForm() {
     setName("");
-    setRole("Garçom");
+    setRole(roles[0] ?? "");
     setEditingId(null);
     setShowForm(false);
   }
 
   function openNewForm() {
     setName("");
-    setRole("Garçom");
+    setRole(roles[0] ?? "");
     setEditingId(null);
     setShowForm(true);
   }
@@ -276,15 +340,16 @@ function Workspace({ me, cloud, signOut }: { me: Me; cloud: boolean; signOut: ()
   return (
     <AccessContext.Provider value={me}>
     <div className="app-shell">
+      <a href="#mf-conteudo" className="mf-skip-link">Pular para o conteúdo</a>
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-mark"><HardHat size={22} /></div>
-          <div><strong>Meu Freela</strong><span>Dia 2.0</span></div>
+          <div><strong>Meu Freela</strong><span>Versão {version}</span></div>
         </div>
         <div className="workspace-label">MENU PRINCIPAL</div>
         <nav>
-          {navigation.filter((item) => item.id !== "access" || (cloud && me.access === "owner")).map(({ id, label, icon: Icon }) => (
-            <button key={id} className={`nav-item ${section === id ? "active" : ""}`} onClick={() => setSection(id)}>
+          {navigation.filter((item) => memberPortal ? (item.id === "portal" || item.id === "schedule" || item.id === "my-payments" || item.id === "notifications") : (item.id !== "portal" && item.id !== "my-payments" && (!["access", "roles"].includes(item.id) || (cloud && canManageAccess(me))) && (item.id !== "establishments" || me.access === "creator") && (cloud || (item.id !== "audit" && item.id !== "notifications")))).map(({ id, label, icon: Icon }) => (
+            <button key={id} className={`nav-item ${section === id ? "active" : ""}`} aria-current={section === id ? "page" : undefined} onClick={() => setSection(id)}>
               <Icon size={18} /><span>{label}</span>
             </button>
           ))}
@@ -293,7 +358,7 @@ function Workspace({ me, cloud, signOut }: { me: Me; cloud: boolean; signOut: ()
           {cloud ? (
             <>
               <div className="local-status"><span className={`status-dot ${sync}`} /> {sync === "saving" ? "Salvando…" : sync === "error" ? "Erro ao sincronizar" : "Sincronizado na nuvem"}</div>
-              <div className="user-chip"><strong>{me.email}</strong><span>{ACCESS_LABEL[me.access]}</span></div>
+              <div className="user-chip"><strong>{me.email}</strong><span>{ACCESS_LABEL[me.access]}{me.establishment ? ` · ${me.establishment.name}` : ""}</span></div>
             </>
           ) : (
             <div className="local-status"><span className="status-dot" /> Dados salvos neste dispositivo</div>
@@ -303,10 +368,10 @@ function Workspace({ me, cloud, signOut }: { me: Me; cloud: boolean; signOut: ()
         </div>
       </aside>
 
-      <main className="main-content">
+      <main id="mf-conteudo" tabIndex={-1} className={`main-content ${staff ? "mf-admin-workspace" : ""}`}>
         <header className="topbar">
           <div><span className="eyebrow">CONTROLE DE FREELAS</span><h1>{navigation.find((item) => item.id === section)?.label}</h1></div>
-          <div className="topbar-right"><span className="date-chip"><CalendarDays size={15} /> {new Date().toLocaleDateString("pt-BR")}</span><div className="avatar" title={me.email}>{cloud && me.email ? me.email.slice(0, 2).toUpperCase() : "MF"}</div></div>
+          <div className="topbar-right"><label className="mf-theme-picker"><Palette size={16} aria-hidden="true" /><span className="mf-theme-caption">Tema</span><select aria-label="Tema visual" value={visualTheme} onChange={(event) => setVisualTheme(event.target.value as VisualTheme)}><option value="dark">Escuro</option><option value="snow">Neve</option><option value="sand">Areia</option></select></label><span className="date-chip"><CalendarDays size={15} /> {new Date().toLocaleDateString("pt-BR")}</span><div className="avatar" title={me.email}>{cloud && me.email ? me.email.slice(0, 2).toUpperCase() : "MF"}</div></div>
         </header>
 
         {syncError && (
@@ -316,15 +381,39 @@ function Workspace({ me, cloud, signOut }: { me: Me; cloud: boolean; signOut: ()
           </div>
         )}
 
-        {section === "dashboard" && <Dashboard data={data} setData={setData} />}
+        <Suspense fallback={<section className="content-card mf-loading" role="status" aria-live="polite">Carregando seção…</section>}>
+        {section === "notifications" && cloud && <NotificationCenter />}
+        {section === "audit" && cloud && !memberPortal && <OperationAudit />}
 
-        {section === "team" && (
-          <section className="content-card">
+        {section === "portal" && memberPortal && <Portal me={me} goToSchedule={() => setSection("schedule")} goToPayments={() => setSection("my-payments")} />}
+
+        {section === "my-payments" && memberPortal && (
+          me.memberId ? (
+            <section className="content-card">
+              <div className="section-heading">
+                <div><span className="eyebrow">ÁREA DO FREELANCER</span><h3>Meus pagamentos</h3><p className="muted">Confira seus pagamentos registrados, confirme recebimentos e solicite correções.</p></div>
+              </div>
+              <PaymentFollowUp memberId={me.memberId} />
+            </section>
+          ) : (
+            <section className="content-card"><h3>Cadastro não vinculado</h3><p>Solicite ao dono o vínculo do seu login com um integrante da equipe.</p></section>
+          )
+        )}
+
+        {section === "dashboard" && !memberPortal && <Dashboard data={data} setData={setData} />}
+
+        {section === "team" && !memberPortal && (
+          <section className="content-card mf-admin-team">
             <div className="section-heading team-heading">
               <div><span className="eyebrow">CADASTRO E ORGANIZAÇÃO</span><h3>Equipe cadastrada</h3><p className="muted">{activeMembers.length} integrante(s) ativo(s) · {data.members.length} cadastro(s) no total</p></div>
               {staff && <button className="primary-button" onClick={openNewForm}><Plus size={17} /> Novo integrante</button>}
             </div>
 
+            <div className="mf-admin-team-overview" aria-label="Resumo da equipe">
+              <div className="mf-admin-mini-metric"><span>Integrantes cadastrados</span><strong>{data.members.length}</strong><small>Equipe do estabelecimento</small></div>
+              <div className="mf-admin-mini-metric"><span>Em atividade</span><strong>{activeMembers.length}</strong><small>Disponíveis para a operação</small></div>
+              <div className="mf-admin-mini-metric"><span>Inativos</span><strong>{data.members.length - activeMembers.length}</strong><small>Histórico preservado</small></div>
+            </div>
             <div className="team-tools">
               <div className="search-box"><Search size={16} /><input aria-label="Pesquisar funcionário" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar funcionário pelo nome..." /></div>
               <div className="team-filters" role="group" aria-label="Filtrar equipe">
@@ -338,7 +427,7 @@ function Workspace({ me, cloud, signOut }: { me: Me; cloud: boolean; signOut: ()
               <form className="member-form enhanced-form" onSubmit={submitMember}>
                 <div className="form-title"><strong>{editingId ? "Editar integrante" : "Novo integrante"}</strong><button type="button" className="icon-button" aria-label="Fechar formulário" onClick={resetForm}><X size={17} /></button></div>
                 <label>Nome completo<input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: João Silva" required maxLength={80} /></label>
-                <label>Função<select value={role} onChange={(e) => setRole(e.target.value as Role)}>{ROLES.map((item) => <option key={item}>{item}</option>)}</select></label>
+                <label>Função<select required value={role} onChange={(e) => setRole(e.target.value as Role)}><option value="" disabled>Selecione…</option>{(role && !roles.includes(role) ? [role, ...roles] : roles).map((item) => <option key={item}>{item}</option>)}</select></label>
                 <div className="form-actions"><button className="primary-button" type="submit">{editingId ? "Salvar alterações" : "Cadastrar integrante"}</button><button className="subtle-button" type="button" onClick={resetForm}>Cancelar</button></div>
               </form>
             )}
@@ -380,14 +469,27 @@ function Workspace({ me, cloud, signOut }: { me: Me; cloud: boolean; signOut: ()
           </section>
         )}
 
-        {section === "daily" && <DailyEntry data={data} setData={setData} />}
+        {section === "schedule" && <Schedule me={me} members={memberPortal ? [] : data.members} roles={roles} />}
 
-        {section === "payments" && <Payments data={data} setData={setData} />}
+        {section === "daily" && !memberPortal && <DailyEntry data={data} setData={setData} />}
 
-        {section === "reports" && <Reports data={data} />}
+        {section === "payments" && !memberPortal && <Payments data={data} setData={setData} />}
 
-        {section === "access" && cloud && me.access === "owner" && <AccessManager data={data} />}
-        <footer>Meu Freela Dia 2.0 <span>•</span> Versão 0.5.0</footer>
+        {section === "reports" && !memberPortal && <Reports data={data} />}
+
+        {rolesError && <p role="alert" className="sync-error">Funções da equipe: {rolesError}</p>}
+        {resetNotice && <p role="status">Dados do estabelecimento limpos.</p>}
+        {section === "roles" && cloud && canManageAccess(me) && <RoleSettings roles={jobRoles} refresh={loadRoles} />}
+        {section === "access" && cloud && canManageAccess(me) && <AccessManager data={data} />}
+        {section === "establishments" && me.access === "creator" && (
+          <Establishments establishments={me.establishments ?? []} selected={me.establishment} signOut={signOut}
+            beforeWorkspaceChange={async () => {
+              await queue.current;
+              if (latest.current !== synced.current) throw new Error("Aguarde a sincronização dos dados e tente novamente.");
+            }} />
+        )}
+        <footer>Meu Freela <span>•</span> Versão {version}</footer>
+        </Suspense>
       </main>
     </div>
     </AccessContext.Provider>

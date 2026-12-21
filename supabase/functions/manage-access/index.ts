@@ -1,6 +1,6 @@
 // Edge Function "manage-access": cria, lista, troca senha e remove logins.
 // Roda no servidor do Supabase, onde a chave service_role fica guardada (nunca vai para o app).
-//   - list / create / set_password / remove: só o DONO.
+//   - Gestão de acessos: criador ou dono do estabelecimento.
 //   - change_own_password: qualquer pessoa com acesso (usada no primeiro login).
 // E-mail (opcional): configure os segredos BREVO_API_KEY e MAIL_FROM (e, se quiser, MAIL_FROM_NAME e APP_URL).
 // @ts-nocheck
@@ -87,9 +87,18 @@ Deno.serve(async (req) => {
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return json({ error: "Pedido inválido." }, 400); }
 
+  const { data: creator, error: creatorError } = await admin
+    .from("platform_creators").select("user_id").eq("user_id", caller.id).maybeSingle();
+  const { data: local, error: localError } = await admin
+    .from("app_users").select("access, establishment_id").eq("user_id", caller.id).maybeSingle();
+  if (creatorError || localError) return json({ error: "Não foi possível verificar o seu acesso." }, 500);
+  if (!creator && !local) return json({ error: "Este login não tem acesso ao sistema." }, 403);
+
+  const establishmentId = creator ? String(body.establishmentId ?? "") : local.establishment_id;
   const audit = async (action: string, key: string, details: Record<string, unknown>) => {
+    if (!establishmentId) return;
     await admin.from("audit_log").insert({
-      actor: caller.id, action, entity: "app_user", entity_key: key, details,
+      establishment_id: establishmentId, actor: caller.id, action, entity: "app_user", entity_key: key, details,
     });
   };
 
@@ -98,10 +107,6 @@ Deno.serve(async (req) => {
     if (body.action === "change_own_password") {
       const password = String(body.password ?? "");
       if (password.length < 8) return json({ error: "A senha precisa ter pelo menos 8 caracteres." }, 400);
-      const { data: mine } = await admin
-        .from("app_users").select("user_id").eq("user_id", caller.id).maybeSingle();
-      if (!mine) return json({ error: "Este login não tem acesso ao sistema." }, 403);
-
       // A nova senha não pode ser igual à atual (a provisória).
       if (caller.email) {
         const probe = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, {
@@ -119,35 +124,57 @@ Deno.serve(async (req) => {
       return json({ ok: true });
     }
 
-    // 2) Daqui para baixo, só o dono.
-    const { data: me } = await admin
-      .from("app_users").select("access").eq("user_id", caller.id).maybeSingle();
-    if (me?.access !== "owner") return json({ error: "Só o dono pode gerenciar acessos." }, 403);
+    if (!creator && local.access !== "owner") {
+      return json({ error: "Só o dono ou o criador pode gerenciar acessos." }, 403);
+    }
+    const { data: establishment, error: establishmentError } = await admin
+      .from("establishments").select("id").eq("id", establishmentId).maybeSingle();
+    if (establishmentError || !establishment) return json({ error: "Estabelecimento inválido." }, 400);
 
-    // ---------- listar ----------
     if (body.action === "list") {
-      const [{ data: rows, error: e1 }, { data: members, error: e2 }, listed] = await Promise.all([
-        admin.from("app_users").select("user_id, access, member_id, created_at").order("created_at"),
-        admin.from("members").select("id, name"),
-        admin.auth.admin.listUsers({ page: 1, perPage: 1000 }),
+      const [{ data: rows, error: e1 }, { data: members, error: e2 }] = await Promise.all([
+        admin.from("app_users").select("user_id, access, member_id, created_at")
+          .eq("establishment_id", establishmentId).order("created_at"),
+        admin.from("members").select("id, name").eq("establishment_id", establishmentId),
       ]);
-      if (e1 || e2 || listed.error) return json({ error: "Não foi possível listar os acessos." }, 500);
-      const users = new Map(listed.data.users.map((u) => [u.id, u]));
-      const names = new Map((members ?? []).map((m) => [m.id, m.name]));
-      return json({
-        rows: (rows ?? []).map((r) => {
-          const u = users.get(r.user_id);
+      if (e1 || e2) return json({ error: "Não foi possível listar os acessos." }, 500);
+      const names = new Map((members ?? []).map((member) => [member.id, member.name]));
+      const items = rows ?? [];
+      const result = [];
+      for (let offset = 0; offset < items.length; offset += 20) {
+        const batch = await Promise.all(items.slice(offset, offset + 20).map(async (row) => {
+          const { data, error } = await admin.auth.admin.getUserById(row.user_id);
+          if (error) throw error;
           return {
-            userId: r.user_id,
-            email: u?.email ?? "",
-            access: r.access,
-            memberId: r.member_id,
-            memberName: r.member_id ? names.get(r.member_id) ?? null : null,
-            mustChange: u?.app_metadata?.must_change_password === true,
-            createdAt: r.created_at,
+            userId: row.user_id,
+            email: data.user?.email ?? "",
+            access: row.access,
+            memberId: row.member_id,
+            memberName: row.member_id ? names.get(row.member_id) ?? null : null,
+            mustChange: data.user?.app_metadata?.must_change_password === true,
+            createdAt: row.created_at,
           };
-        }),
-      });
+        }));
+        result.push(...batch);
+      }
+      return json({ rows: result });
+    }
+
+    if (body.action === "set_role") {
+      const userId = String(body.userId ?? "");
+      const access = String(body.access ?? "");
+      if (access !== "manager" && access !== "member") return json({ error: "Perfil inválido." }, 400);
+      const { data: target } = await admin.from("app_users").select("member_id")
+        .eq("establishment_id", establishmentId).eq("user_id", userId).in("access", ["manager", "member"]).maybeSingle();
+      if (!target) return json({ error: "Acesso local não encontrado." }, 404);
+      if (access === "member" && !target.member_id) {
+        return json({ error: "Este acesso não está vinculado a uma pessoa da equipe." }, 400);
+      }
+      const { data: changed, error } = await admin.from("app_users").update({ access })
+        .eq("establishment_id", establishmentId).eq("user_id", userId).in("access", ["manager", "member"]).select("user_id");
+      if (error || !changed?.length) return json({ error: "Não foi possível alterar o perfil." }, 400);
+      await audit("access_role_changed", userId, { access });
+      return json({ ok: true });
     }
 
     // ---------- criar ----------
@@ -160,14 +187,15 @@ Deno.serve(async (req) => {
 
       if (!EMAIL_RE.test(email)) return json({ error: "E-mail inválido." }, 400);
       if (password.length < 8) return json({ error: "A senha precisa ter pelo menos 8 caracteres." }, 400);
-      if (access !== "manager" && access !== "member") return json({ error: "Perfil inválido." }, 400);
+      if (access !== "manager" && access !== "member" && !(creator && access === "owner")) {
+        return json({ error: "Perfil inválido." }, 400);
+      }
+      if (access === "member" && !memberId) return json({ error: "Escolha a pessoa da equipe." }, 400);
 
-      if (access === "member") {
-        if (!memberId) return json({ error: "Escolha a pessoa da equipe." }, 400);
+      if (memberId && access !== "owner") {
         const { data: m } = await admin
-          .from("members").select("id, role, active").eq("id", memberId).maybeSingle();
+          .from("members").select("id").eq("establishment_id", establishmentId).eq("id", memberId).eq("active", true).maybeSingle();
         if (!m) return json({ error: "Pessoa não encontrada. Aguarde o app mostrar \"Sincronizado na nuvem\" e tente de novo." }, 400);
-        if (m.role === "Cozinha") return json({ error: "Integrantes da Cozinha não têm login." }, 400);
         const { data: taken } = await admin
           .from("app_users").select("user_id").eq("member_id", memberId).maybeSingle();
         if (taken) return json({ error: "Essa pessoa já tem um acesso." }, 400);
@@ -188,7 +216,7 @@ Deno.serve(async (req) => {
       const userId = created.data.user.id;
 
       const { error: linkError } = await admin.from("app_users").insert({
-        user_id: userId, access, member_id: access === "member" ? memberId : null,
+        user_id: userId, establishment_id: establishmentId, access, member_id: access === "owner" ? null : memberId,
       });
       if (linkError) {
         await admin.auth.admin.deleteUser(userId); // desfaz: não deixa login sem acesso
@@ -206,8 +234,12 @@ Deno.serve(async (req) => {
       const password = String(body.password ?? "");
       const sendEmail = body.sendEmail !== false;
       if (password.length < 8) return json({ error: "A senha precisa ter pelo menos 8 caracteres." }, 400);
-      const { data: row } = await admin.from("app_users").select("user_id").eq("user_id", userId).maybeSingle();
+      const { data: row } = await admin.from("app_users").select("user_id, access").eq("establishment_id", establishmentId).eq("user_id", userId).maybeSingle();
       if (!row) return json({ error: "Acesso não encontrado." }, 404);
+      if (row.access === "owner" && !creator) return json({ error: "Somente o criador pode redefinir o acesso do dono." }, 403);
+      const { data: globalTarget, error: globalError } = await admin
+        .from("platform_creators").select("user_id").eq("user_id", userId).maybeSingle();
+      if (globalError || globalTarget) return json({ error: "Este acesso não pode ser alterado." }, 403);
       const { data: target } = await admin.auth.admin.getUserById(userId);
       if (!target?.user) return json({ error: "Login não encontrado." }, 404);
 
@@ -227,10 +259,13 @@ Deno.serve(async (req) => {
       const userId = String(body.userId ?? "");
       if (userId === caller.id) return json({ error: "Você não pode remover o seu próprio acesso." }, 400);
       const { data: row } = await admin
-        .from("app_users").select("access").eq("user_id", userId).maybeSingle();
+        .from("app_users").select("access").eq("establishment_id", establishmentId).eq("user_id", userId).maybeSingle();
       if (!row) return json({ error: "Acesso não encontrado." }, 404);
       if (row.access === "owner") return json({ error: "O acesso de dono não pode ser removido." }, 400);
-      const { error } = await admin.auth.admin.deleteUser(userId); // apaga o login e, em cascata, o acesso
+      const { data: globalTarget, error: globalError } = await admin
+        .from("platform_creators").select("user_id").eq("user_id", userId).maybeSingle();
+      if (globalError || globalTarget) return json({ error: "Este acesso não pode ser removido." }, 403);
+      const { error } = await admin.auth.admin.deleteUser(userId);
       if (error) return json({ error: "Não foi possível remover: " + error.message }, 400);
       await audit("access_removed", userId, {});
       return json({ ok: true });

@@ -2,14 +2,14 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { Copy, Eye, EyeOff, KeyRound, RefreshCw, Trash2, UserPlus } from "lucide-react";
 import type { AppData } from "../../types";
-import { ACCESS_LABEL, useMe } from "../../auth/access";
+import { ACCESS_LABEL, canManageAccess, useMe } from "../../auth/access";
 import {
-  createAccess, listAccess, removeAccess, setAccessPassword,
+  createAccess, listAccess, removeAccess, setAccessPassword, setAccessRole,
   type AccessResult, type AccessRow,
 } from "../../services/accessAdmin";
 import "./access.css";
 
-type NewKind = "manager" | "member";
+type NewKind = "owner" | "manager" | "member";
 
 const message = (error: unknown) => (error instanceof Error ? error.message : "Algo deu errado. Tente de novo.");
 
@@ -58,17 +58,17 @@ export default function AccessManager({ data }: { data: AppData }) {
     void load();
   }, [load]);
 
-  // Quem ainda pode receber login: Garçom, Caixa ou Bar, ativos e sem acesso.
+  // Pessoas ativas e ainda sem login vinculado.
   const available = useMemo(() => {
     const linked = new Set(rows.map((row) => row.memberId).filter(Boolean));
     return data.members
-      .filter((member) => member.active && member.role !== "Cozinha" && !linked.has(member.id))
+      .filter((member) => member.active && !linked.has(member.id))
       .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
   }, [data.members, rows]);
 
-  if (me.access !== "owner") {
+  if (!canManageAccess(me)) {
     return (
-      <section className="content-card">
+      <section className="content-card mf-admin-access">
         <div className="empty-state">
           <KeyRound size={34} />
           <strong>Só o dono gerencia acessos</strong>
@@ -99,13 +99,13 @@ export default function AccessManager({ data }: { data: AppData }) {
         email: cleanEmail,
         password,
         access: kind,
-        memberId: kind === "member" ? memberId : null,
+        memberId: kind === "owner" ? null : memberId || null,
         sendEmail,
       });
       setCreated({
         email: cleanEmail,
         password,
-        title: kind === "manager" ? "Gerente" : person ? `${person.name} (${person.role})` : "Integrante",
+        title: person ? `${person.name} (${ACCESS_LABEL[kind]})` : ACCESS_LABEL[kind],
         mail: mailNote(cleanEmail, result, sendEmail),
       });
       setEmail("");
@@ -114,6 +114,19 @@ export default function AccessManager({ data }: { data: AppData }) {
       await load();
     } catch (e) {
       setError(message(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function changeRole(row: AccessRow) {
+    setError("");
+    setBusy(true);
+    try {
+      await setAccessRole(row.userId, row.access === "member" ? "manager" : "member");
+      await load();
+    } catch (cause) {
+      setError(message(cause));
     } finally {
       setBusy(false);
     }
@@ -174,13 +187,19 @@ export default function AccessManager({ data }: { data: AppData }) {
   }
 
   return (
-    <section className="content-card">
+    <section className="content-card mf-admin-access">
       <div className="section-heading">
         <div>
           <span className="eyebrow">LOGINS DO SISTEMA</span>
           <h3>Acessos</h3>
-          <p className="muted">Crie logins para gerentes e para quem lança o próprio dia. A Cozinha não tem login.</p>
+          <p className="muted">Escolha quem tem acesso individual e quem pode administrar lançamentos, escalas e pagamentos.</p>
         </div>
+      </div>
+
+      <div className="mf-admin-access-overview" aria-label="Resumo dos acessos">
+        <div className="mf-admin-mini-metric"><span>Logins cadastrados</span><strong>{rows.length}</strong><small>Perfis com acesso</small></div>
+        <div className="mf-admin-mini-metric"><span>Administradores locais</span><strong>{rows.filter((row) => row.access === "manager").length}</strong><small>Gestão operacional</small></div>
+        <div className="mf-admin-mini-metric"><span>Integrantes</span><strong>{rows.filter((row) => row.access === "member").length}</strong><small>Acesso individual</small></div>
       </div>
 
       {error && (
@@ -203,23 +222,24 @@ export default function AccessManager({ data }: { data: AppData }) {
             Perfil
             <select value={kind} onChange={(e) => { setKind(e.target.value as NewKind); setMemberId(""); }}>
               <option value="member">Integrante (lança o próprio dia)</option>
-              <option value="manager">Gerente (fecha o dia e edita tudo)</option>
+              <option value="manager">Administrador local</option>
+              {me.access === "creator" && <option value="owner">Dono do estabelecimento</option>}
             </select>
           </label>
         </div>
 
-        {kind === "member" && (
+        {kind !== "owner" && (
           <label>
             Pessoa da equipe
-            <select value={memberId} onChange={(e) => setMemberId(e.target.value)} required>
-              <option value="">Escolha…</option>
+            <select value={memberId} onChange={(e) => setMemberId(e.target.value)} required={kind === "member"}>
+              <option value="">{kind === "member" ? "Escolha…" : "Sem vínculo com a equipe"}</option>
               {available.map((member) => (
                 <option key={member.id} value={member.id}>{member.name} — {member.role}</option>
               ))}
             </select>
             {available.length === 0 && (
               <p className="access-hint">
-                Ninguém disponível. Cadastre a pessoa na aba Equipe (Garçom, Caixa ou Bar) e espere o aviso “Sincronizado na nuvem”.
+                Ninguém disponível. Cadastre a pessoa na aba Equipe e espere o aviso “Sincronizado na nuvem”.
               </p>
             )}
           </label>
@@ -284,8 +304,18 @@ export default function AccessManager({ data }: { data: AppData }) {
                 </span>
               </div>
               <div className="access-item-actions">
+                {row.access === "owner" && me.access === "creator" && (
+                  <button className="subtle-button" disabled={busy} onClick={() => resetPassword(row)}>
+                    <KeyRound size={13} /> Nova senha provisória
+                  </button>
+                )}
                 {row.access !== "owner" && (
                   <>
+                    {row.memberId && (
+                      <button className="subtle-button" disabled={busy} onClick={() => void changeRole(row)}>
+                        {row.access === "member" ? "Conceder acesso admin" : "Voltar a acesso individual"}
+                      </button>
+                    )}
                     <button className="subtle-button" disabled={busy} onClick={() => resetPassword(row)}>
                       <KeyRound size={13} /> Nova senha provisória
                     </button>

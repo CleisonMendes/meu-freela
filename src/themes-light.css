@@ -1,0 +1,376 @@
+/* Meu Freela 2.3.3 — temas claros apenas visuais, isolados por data-theme.
+   As cores partem de uma escala neutra; azul e bordô são acentos pontuais.
+   Sem alterações de cálculos, autenticação, dados ou chamadas de rede. */
+.mf-theme-picker{display:inline-flex;align-items:center;gap:8px;border:1px solid #354157;border-radius:11px;padding:6px 8px;background:rgba(255,255,255,.04);font-size:12px;white-space:nowrap}
+.mf-theme-picker select{background:transparent;color:inherit;border:0;min-width:78px;max-width:115px;padding:3px;cursor:pointer}
+.mf-theme-picker select option{background:#151d2b;color:#fff}
+.mf-theme-picker select:focus-visible{outline:2px solid #7da9f8;outline-offset:2px;border-radius:3px}
+.mf-theme-caption{font-size:11px}
+@media(max-width:650px){.mf-theme-caption{display:none}.mf-theme-picker{gap:4px;padding:5px}.mf-theme-picker select{min-width:65px;max-width:85px}.topbar-right{gap:6px}}
+
+:root[data-theme="snow"]{
+  --lt-page:#f4f7fb;--lt-surface:#fff;--lt-soft:#ecf2f9;--lt-edge:#d8e2ed;
+  --lt-text:#17283d;--lt-muted:#516579;--lt-accent:#285d91;--lt-accent-soft:#e6f0f8;
+  --lt-side:#f9fbff;--lt-success:#17684d;--lt-header:#e9f0f8;--lt-shadow:0 12px 28px rgba(22,53,88,.055);
+}
+:root[data-theme="sand"]{
+  --lt-page:#faf8f4;--lt-surface:#fffefa;--lt-soft:#f4f0e9;--lt-edge:#e4dcd1;
+  --lt-text:#302c2a;--lt-muted:#685e58;--lt-accent:#84536a;--lt-accent-soft:#f5eaf0;
+  --lt-side:#fffdf9;--lt-success:#326b51;--lt-header:#f5ede6;--lt-shadow:0 12px 28px rgba(79,55,39,.05);
+}
+:root[data-theme="snow"],:root[data-theme="sand"]{
+  color-scheme:light;
+  --mf-bg:var(--lt-page);--mf-surface:var(--lt-surface);--mf-border:var(--lt-edge);
+  --mf-text:var(--lt-text);--mf-muted:var(--lt-muted);--mf-gold:var(--lt-accent);
+  --mf-bordeaux:var(--lt-accent);--mf-blue:var(--lt-accent);--mf-green:var(--lt-success);
+  color:var(--lt-text);background:var(--lt-page);
+}
+:root[data-theme="snow"] body,:root[data-theme="sand"] body{background:var(--lt-page)!important;color:var(--lt-text)!important}
+:root[data-theme="snow"] .app-shell,:root[data-theme="sand"] .app-shell{background:var(--lt-page)!important;color:var(--lt-text)!important}
+:root[data-theme="snow"] .sidebar,:root[data-theme="sand"] .sidebar{background:var(--lt-side)!important;border-color:var(--lt-edge)!important;box-shadow:4px 0 20px rgba(25,42,61,.035)!important}
+:root[data-theme="snow"] .brand-mark,:root[data-theme="sand"] .brand-mark{background:var(--lt-accent)!important;color:#fff!important;box-shadow:none!important}
+:root[data-theme="snow"] :is(.nav-item,.local-status,.workspace-label,.eyebrow,.brand span,.muted,.stat-top,.stat-card small,.date-chip),
+:root[data-theme="sand"] :is(.nav-item,.local-status,.workspace-label,.eyebrow,.brand span,.muted,.stat-top,.stat-card small,.date-chip){color:var(--lt-muted)!important}
+:root[data-theme="snow"] .nav-item:hover,:root[data-theme="sand"] .nav-item:hover{background:var(--lt-soft)!important;color:var(--lt-text)!important}
+:root[data-theme="snow"] .nav-item.active,:root[data-theme="sand"] .nav-item.active{background:var(--lt-accent-soft)!important;color:var(--lt-accent)!important;box-shadow:inset 3px 0 var(--lt-accent)!important}
+:root[data-theme="snow"] :is(.main-content,.sidebar,.content-card,.stat-card,.schedule-panel,.schedule-entry,.daily-table-wrap,.report-table,.admin-period-panel,.admin-hero-side,.user-chip,.date-chip,.backup-button,.mf-theme-picker),
+:root[data-theme="sand"] :is(.main-content,.sidebar,.content-card,.stat-card,.schedule-panel,.schedule-entry,.daily-table-wrap,.report-table,.admin-period-panel,.admin-hero-side,.user-chip,.date-chip,.backup-button,.mf-theme-picker){color:var(--lt-text)}
+:root[data-theme="snow"] :is(.content-card,.stat-card,.schedule-panel,.schedule-entry,.admin-period-panel,.user-chip,.date-chip,.backup-button,.mf-theme-picker),
+:root[data-theme="sand"] :is(.content-card,.stat-card,.schedule-panel,.schedule-entry,.admin-period-panel,.user-chip,.date-chip,.backup-button,.mf-theme-picker){background:var(--lt-surface)!important;border-color:var(--lt-edge)!important;box-shadow:var(--lt-shadow)!important}
+:root[data-theme="snow"] .mf-admin-workspace :is(.mf-admin-team,.mf-admin-daily,.mf-admin-payments,.mf-admin-reports,.mf-admin-access,.mf-admin-schedule),
+:root[data-theme="sand"] .mf-admin-workspace :is(.mf-admin-team,.mf-admin-daily,.mf-admin-payments,.mf-admin-reports,.mf-admin-access,.mf-admin-schedule){background:var(--lt-surface)!important;border-color:var(--lt-edge)!important;box-shadow:var(--lt-shadow)!important}
+:root[data-theme="snow"] .mf-admin-workspace :is(.mf-admin-team,.mf-admin-daily,.mf-admin-payments,.mf-admin-reports,.mf-admin-access,.mf-admin-schedule)>.section-heading,
+:root[data-theme="sand"] .mf-admin-workspace :is(.mf-admin-team,.mf-admin-daily,.mf-admin-payments,.mf-admin-reports,.mf-admin-access,.mf-admin-schedule)>.section-heading{background:var(--lt-header)!important;border-color:var(--lt-edge)!important;color:var(--lt-text)!important}
+:root[data-theme="snow"] :is(.admin-hero,.welcome),:root[data-theme="sand"] :is(.admin-hero,.welcome){background:var(--lt-header)!important;border-color:var(--lt-edge)!important;box-shadow:var(--lt-shadow)!important}
+:root[data-theme="snow"] :is(.admin-hero h2,.admin-hero p,.admin-hero-side strong,.admin-section-label h3,.welcome h2,.welcome p),
+:root[data-theme="sand"] :is(.admin-hero h2,.admin-hero p,.admin-hero-side strong,.admin-section-label h3,.welcome h2,.welcome p){color:var(--lt-text)!important}
+:root[data-theme="snow"] :is(.admin-hero-kicker,.admin-section-label span,.welcome-tag),:root[data-theme="sand"] :is(.admin-hero-kicker,.admin-section-label span,.welcome-tag){color:var(--lt-accent)!important}
+:root[data-theme="snow"] :is(.admin-hero-chips>span,.admin-hero-side,.phase-pill,.stat-icon),
+:root[data-theme="sand"] :is(.admin-hero-chips>span,.admin-hero-side,.phase-pill,.stat-icon){background:var(--lt-accent-soft)!important;color:var(--lt-accent)!important;border-color:var(--lt-edge)!important}
+:root[data-theme="snow"] :is(.primary-button,.admin-period-panel .period-bar button.selected),
+:root[data-theme="sand"] :is(.primary-button,.admin-period-panel .period-bar button.selected){background:var(--lt-accent)!important;color:#fff!important;border-color:var(--lt-accent)!important}
+:root[data-theme="snow"] :is(.subtle-button,.backup-button,.icon-button,.text-button),
+:root[data-theme="sand"] :is(.subtle-button,.backup-button,.icon-button,.text-button){color:var(--lt-accent)!important;border-color:var(--lt-edge)!important}
+:root[data-theme="snow"] :is(input,select,textarea),:root[data-theme="sand"] :is(input,select,textarea){color-scheme:light;color:var(--lt-text);background-color:var(--lt-surface);border-color:var(--lt-edge)}
+:root[data-theme="snow"] :is(input,select,textarea)::placeholder,:root[data-theme="sand"] :is(input,select,textarea)::placeholder{color:var(--lt-muted)}
+:root[data-theme="snow"] select option,:root[data-theme="snow"] select optgroup,:root[data-theme="sand"] select option,:root[data-theme="sand"] select optgroup{background:var(--lt-surface)!important;color:var(--lt-text)!important}
+:root[data-theme="snow"] .mf-admin-workspace :is(.mf-admin-schedule,.mf-admin-payments,.af-root,.mf-admin-audit) :is(input,select,textarea),
+:root[data-theme="sand"] .mf-admin-workspace :is(.mf-admin-schedule,.mf-admin-payments,.af-root,.mf-admin-audit) :is(input,select,textarea){background:var(--lt-surface)!important;color:var(--lt-text)!important;border-color:var(--lt-edge)!important}
+:root[data-theme="snow"] .mf-admin-workspace .mf-admin-schedule .schedule-panel,
+:root[data-theme="sand"] .mf-admin-workspace .mf-admin-schedule .schedule-panel,
+:root[data-theme="snow"] .mf-admin-workspace .mf-admin-schedule .schedule-panel:has(.schedule-requirement-form),
+:root[data-theme="sand"] .mf-admin-workspace .mf-admin-schedule .schedule-panel:has(.schedule-requirement-form){background:var(--lt-soft)!important;border-color:var(--lt-edge)!important}
+:root[data-theme="snow"] .mf-admin-workspace .mf-admin-schedule .schedule-role,
+:root[data-theme="sand"] .mf-admin-workspace .mf-admin-schedule .schedule-role{background:var(--lt-surface)!important;border-color:var(--lt-edge)!important}
+:root[data-theme="snow"] .mf-admin-workspace :is(.mf-admin-schedule,.mf-admin-payments,.mf-admin-audit) h4,
+:root[data-theme="sand"] .mf-admin-workspace :is(.mf-admin-schedule,.mf-admin-payments,.mf-admin-audit) h4{color:var(--lt-text)!important}
+:root[data-theme="snow"] :is(table,th,td,.daily-table,.report-table),:root[data-theme="sand"] :is(table,th,td,.daily-table,.report-table){border-color:var(--lt-edge)!important;color:var(--lt-text)}
+:root[data-theme="snow"] :is(th,thead),:root[data-theme="sand"] :is(th,thead){background:var(--lt-soft)!important;color:var(--lt-muted)!important}
+:root[data-theme="snow"] :is(tbody tr:hover,.schedule-day:hover),:root[data-theme="sand"] :is(tbody tr:hover,.schedule-day:hover){background:var(--lt-soft)!important}
+:root[data-theme="snow"] :is(.schedule-day.selected,.schedule-switch button.active),:root[data-theme="sand"] :is(.schedule-day.selected,.schedule-switch button.active){background:var(--lt-accent-soft)!important;color:var(--lt-accent)!important;border-color:var(--lt-accent)!important}
+:root[data-theme="snow"] .mf-theme-picker select,:root[data-theme="sand"] .mf-theme-picker select{color:var(--lt-text)!important;background:transparent!important}
+:root[data-theme="snow"] :is(button,input,select,textarea):focus-visible,:root[data-theme="sand"] :is(button,input,select,textarea):focus-visible{outline:2px solid var(--lt-accent)!important;outline-offset:2px}
+/* Neutraliza fundos escuros de módulos adicionais sem afetar botões de ação e estados semânticos. */
+:root[data-theme="snow"] :is(.admin-chart-grid,.af-root,.af-panel,.audit-card,.notifications-panel,.payment-followup,.portal-card,.mf22-schedule-tools),
+:root[data-theme="sand"] :is(.admin-chart-grid,.af-root,.af-panel,.audit-card,.notifications-panel,.payment-followup,.portal-card,.mf22-schedule-tools){color:var(--lt-text)}
+@media(prefers-reduced-motion:reduce){.mf-theme-picker *, .nav-item{transition:none!important}}
+
+
+/* 2.3.3 — correção de contraste dos temas claros (06/12/2026).
+   Mantém as cores semânticas, o tema escuro e os estilos das operações intactos.
+   Regras específicas evitam texto escuro em cartões escuros e títulos pálidos
+   em superfícies brancas nas áreas de dashboard, metas e auditoria. */
+:root:is([data-theme="snow"],[data-theme="sand"]) {
+  --mf-edge:var(--lt-edge);
+}
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace {
+  --mf-edge:var(--lt-edge);
+  --mf-muted:var(--lt-muted);
+  --mf-gold:var(--lt-accent);
+  --mf-rose:var(--lt-accent);
+  color:var(--lt-text);
+}
+/* Cartões e áreas que ainda herdavam fundos noturnos. */
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace :is(
+  .admin-chart-grid .content-card,
+  .af-root,
+  .af-root ~ .content-card,
+  .af-sections > div,
+  .af-stats > div,
+  .compare-grid > div,
+  .goal-evolution,
+  .af-root ~ .content-card .daily-table-wrap,
+  .af-root ~ .content-card .daily-table tbody tr,
+  .mf-admin-audit,
+  .mf-audit-overview > div,
+  .mf22-audit-list article,
+  .mf-audit-empty,
+  .mf-admin-payments .pflow,
+  .mf-admin-payments .pflow-editor,
+  .mf-admin-payments .mf22-payment-kpis article,
+  .mf-admin-payments .pflow-row,
+  .mf-admin-schedule .mf22-tool-grid > div,
+  .mf-admin-schedule .schedule-multi-days label
+) {
+  background:var(--lt-surface)!important;
+  border-color:var(--lt-edge)!important;
+  color:var(--lt-text)!important;
+  box-shadow:var(--lt-shadow);
+}
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace :is(
+  .af-sections > div,.goal-evolution,.mf-admin-schedule .mf22-tool-grid > div,
+  .mf-admin-payments .pflow-editor
+){background:var(--lt-soft)!important}
+/* Cabeçalhos, valores e textos que eram dourados/rosa quase brancos. */
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace :is(
+  .admin-chart-grid h4,.chart-grid h4,.goal-history-title,.goal-evolution h4,
+  .af-root h4,.af-sections h4,.af-root ~ .content-card h4,
+  .mf-admin-payments .pflow-heading h4,
+  .mf-admin-audit h4,.mf-admin-schedule h4,
+  .af-stats strong,.compare-grid strong,.mf-audit-overview strong,
+  .mf-admin-payments .mf22-payment-kpis strong,
+  .af-root ~ .content-card strong,.goal-evolution strong,
+  .mf-admin-schedule .schedule-entry strong
+){color:var(--lt-text)!important}
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace :is(
+  .af-toolbar label,.af-stats span,.af-stats small,.af-role small,
+  .af-week > small,.af-legend,.af-disclaimer,.compare-grid span,
+  .goal-evolution label,.goal-evolution small,.stack-legend span,
+  .bar-rank,.mf-audit-overview small,.mf-audit-overview span,
+  .mf-admin-payments .mf22-payment-kpis small,
+  .mf-admin-payments .pflow-row small,
+  .mf-admin-schedule .schedule-entry small,
+  .mf-admin-payments .pflow-editor label,
+  .chart-grid small,.chart-grid .muted
+){color:var(--lt-muted)!important}
+/* Tabelas e metas: eliminam linhas escuras e suas fontes ilegíveis. */
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace :is(
+  .af-table thead,.af-table th,.af-root ~ .content-card .daily-table thead,
+  .af-root ~ .content-card .daily-table th,
+  .daily-table thead,.daily-table th
+){background:var(--lt-soft)!important;color:var(--lt-text)!important;border-color:var(--lt-edge)!important}
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace :is(
+  .af-table td,.af-root ~ .content-card .daily-table td,
+  .goal-evolution .daily-table td,.goal-evolution .daily-table tbody tr
+){background:var(--lt-surface)!important;color:var(--lt-text)!important;border-color:var(--lt-edge)!important}
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace .af-table tbody tr:nth-child(even){background:var(--lt-soft)!important}
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace :is(
+  .af-table tbody tr:nth-child(even) td,.daily-table tbody tr:hover td
+){background:var(--lt-soft)!important}
+/* Traços de progresso claros o bastante para serem visíveis, mas discretos. */
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace :is(
+  .goal-track,.af-track,.bar-track,.stack-bar
+){background:var(--lt-edge)!important}
+/* Botões de período: fundo claro e seleção no acento do tema. */
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace .period-bar button{
+  color:var(--lt-text)!important;background:var(--lt-soft)!important;
+  border-color:var(--lt-edge)!important
+}
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace .period-bar button:is(.selected,:hover){
+  background:var(--lt-accent)!important;color:#fff!important;
+  border-color:var(--lt-accent)!important
+}
+/* Rodapé do painel, links e estados acessíveis. */
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace .mf-admin-audit > .section-heading{
+  background:var(--lt-header)!important;border-color:var(--lt-edge)!important
+}
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace .mf-admin-audit > .section-heading :is(h3,.eyebrow,.muted){color:var(--lt-text)!important}
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace .mf22-audit-list article :is(strong,small){color:var(--lt-text)!important}
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace .mf22-audit-list article code{
+  background:var(--lt-soft)!important;color:var(--lt-text)!important
+}
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace .mf-admin-schedule .schedule-entry{
+  color:var(--lt-text)!important;background:var(--lt-surface)!important
+}
+
+
+/* 2.3.3.2 — harmonizacao de TODAS as abas da gestao.
+   Escopo intencional: somente data-theme=snow / sand. */
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace {
+  --admin-stroke: var(--lt-edge);
+  --admin-accent: var(--lt-accent);
+  --admin-rose: var(--lt-accent);
+}
+
+/* O desenho antigo aplica gradientes noturnos a seções inteiras. */
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace :is(
+  .mf-admin-team,.mf-admin-daily,.mf-admin-payments,.mf-admin-reports,
+  .mf-admin-access,.mf-admin-schedule,.mf-admin-audit
+) {
+  background:var(--lt-surface)!important;
+  color:var(--lt-text)!important;
+  border-color:var(--lt-edge)!important;
+  box-shadow:var(--lt-shadow)!important;
+}
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace :is(
+  .mf-admin-team,.mf-admin-daily,.mf-admin-payments,.mf-admin-reports,
+  .mf-admin-access,.mf-admin-schedule,.mf-admin-audit
+) > .section-heading {
+  background:var(--lt-header)!important;
+  color:var(--lt-text)!important;
+  border-color:var(--lt-edge)!important;
+}
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace :is(
+  .mf-admin-team,.mf-admin-daily,.mf-admin-payments,.mf-admin-reports,
+  .mf-admin-access,.mf-admin-schedule,.mf-admin-audit
+) > .section-heading :is(h3,.muted,p) {
+  color:var(--lt-text)!important;
+}
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace :is(
+  .mf-admin-team,.mf-admin-daily,.mf-admin-payments,.mf-admin-reports,
+  .mf-admin-access,.mf-admin-schedule,.mf-admin-audit
+) > .section-heading .eyebrow {color:var(--lt-accent)!important}
+
+/* Equipe: busca, formularios e cartões de pessoas. */
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace .mf-admin-team :is(
+  .team-tools,.member-row,.member-form,.team-note,.history-item,.team-filters,.search-box,
+  .team-history,.member-actions,.mf-admin-mini-metric
+),
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace .mf-admin-mini-metric {
+  background:var(--lt-soft)!important;
+  color:var(--lt-text)!important;
+  border-color:var(--lt-edge)!important;
+  box-shadow:none!important;
+}
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace .mf-admin-team :is(
+  .member-row,.member-form,.history-item,.mf-admin-mini-metric
+) {background:var(--lt-surface)!important}
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace :is(
+  .member-info strong,.mf-admin-mini-metric strong,.form-title,.empty-state strong,
+  .history-item strong,.access-item-info strong,.access-form .form-title
+){color:var(--lt-text)!important}
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace :is(
+  .member-info span,.mf-admin-mini-metric span,.mf-admin-mini-metric small,
+  .history-item span,.history-item time,.access-item-info span,
+  .team-note,.team-filters button,.search-box
+){color:var(--lt-muted)!important}
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace .team-filters button.selected {
+  background:var(--lt-accent-soft)!important;color:var(--lt-accent)!important;
+}
+
+/* Acessos: manter alto contraste em formularios e contas existentes. */
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace .mf-admin-access :is(
+  .access-form,.access-item,.access-secret,.access-list,.access-row,.access-check
+){background:var(--lt-surface)!important;color:var(--lt-text)!important;border-color:var(--lt-edge)!important}
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace .mf-admin-access :is(
+  .access-hint,.access-mail,.access-pending,.access-item-info span
+){color:var(--lt-muted)!important}
+
+/* Lançamento diário / Relatorios / Pagamentos: barras, resumos e tabelas. */
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace :is(
+  .mf-admin-daily,.mf-admin-payments,.mf-admin-reports
+) :is(.daily-toolbar,.daily-table-wrap,.team-total,.pay-form,.mf22-payment-followup-admin) {
+  background:var(--lt-soft)!important;color:var(--lt-text)!important;
+  border-color:var(--lt-edge)!important;
+}
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace :is(
+  .mf-admin-daily,.mf-admin-payments,.mf-admin-reports
+) :is(.daily-summary .stat-card,.pay-summary .stat-card,.pay-group-row td,
+     .report-table tbody tr,.report-table tbody td,.report-table tfoot,
+     .report-table tfoot td,.daily-table tbody tr,.daily-table tbody td){
+  background:var(--lt-surface)!important;color:var(--lt-text)!important;
+  border-color:var(--lt-edge)!important;
+}
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace :is(
+  .mf-admin-daily,.mf-admin-payments,.mf-admin-reports
+) :is(.daily-table thead,.daily-table th,.report-table thead,
+      .report-table th,.pay-group-row td,.report-table tfoot,.report-table tfoot td){
+  background:var(--lt-soft)!important;color:var(--lt-text)!important;
+}
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace :is(
+  .mf-admin-daily,.mf-admin-payments,.mf-admin-reports
+) :is(.daily-toolbar label,.team-total span,.pay-group-row,.daily-table small){
+  color:var(--lt-muted)!important;
+}
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace :is(
+  .mf-admin-daily,.mf-admin-payments,.mf-admin-reports
+) .daily-toolbar :is(input,select){
+  background:var(--lt-surface)!important;color:var(--lt-text)!important;
+  border-color:var(--lt-edge)!important;
+}
+
+/* Escalas: calendario, formularios, papéis e ações rápidas. */
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace .mf-admin-schedule :is(
+  .schedule-toolbar,.schedule-day,.schedule-panel,.schedule-role,.schedule-entry,
+  .mf22-tool-grid > div,.schedule-multi-days label
+){background:var(--lt-surface)!important;color:var(--lt-text)!important;border-color:var(--lt-edge)!important}
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace .mf-admin-schedule :is(
+  .schedule-toolbar,.schedule-panel:has(.schedule-requirement-form)
+){background:var(--lt-soft)!important}
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace .mf-admin-schedule .schedule-day.selected {
+  background:var(--lt-accent-soft)!important;border-color:var(--lt-accent)!important;
+}
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace .mf-admin-schedule :is(
+  .schedule-entry strong,.schedule-panel > h4,.schedule-role strong
+){color:var(--lt-text)!important}
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace .mf-admin-schedule :is(
+  .schedule-entry small,.schedule-day small,.schedule-role small
+){color:var(--lt-muted)!important}
+
+/* Portal do funcionario e avisos. */
+:root:is([data-theme="snow"],[data-theme="sand"]) :is(
+  .portal,.portal-panel,.portal-grid > div,.portal-kpis > div,
+  .portal-line,.portal-disclaimer,.mf-notify-page,.mf-notify-stat,
+  .mf-notify-item,.mf-notify-list,.mf-notify-toolbar,
+  .mf22-portal-finance,.pflow-service,.pflow-plan,.pflow-payment
+){background:var(--lt-surface)!important;color:var(--lt-text)!important;border-color:var(--lt-edge)!important}
+:root:is([data-theme="snow"],[data-theme="sand"]) :is(
+  .portal-hero,.mf-notify-hero,.portal-hero-copy
+){background:var(--lt-header)!important;color:var(--lt-text)!important;border-color:var(--lt-edge)!important}
+:root:is([data-theme="snow"],[data-theme="sand"]) :is(
+  .portal-hero h2,.portal-hero h3,.portal-panel-title,.portal-line strong,
+  .mf-notify-hero h2,.mf-notify-item strong,.mf-notify-stat strong
+){color:var(--lt-text)!important}
+:root:is([data-theme="snow"],[data-theme="sand"]) :is(
+  .portal-hero p,.portal-panel p,.portal-line small,.mf-notify-item p,
+  .mf-notify-stat small,.mf-notify-hero p
+){color:var(--lt-muted)!important}
+
+/* Controles de formulario somente em superficies claras. */
+:root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace :is(
+  .mf-admin-team,.mf-admin-daily,.mf-admin-payments,.mf-admin-reports,
+  .mf-admin-access,.mf-admin-schedule,.mf-admin-audit
+) :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea){
+  background:var(--lt-surface)!important;color:var(--lt-text)!important;
+  border-color:var(--lt-edge)!important;
+}
+:root:is([data-theme="snow"],[data-theme="sand"]) :is(
+  input[type="checkbox"],input[type="radio"]
+){accent-color:var(--lt-accent)}
+
+/* Mantem alertas perigosos distinguiveis (nao os deixa neutros). */
+:root:is([data-theme="snow"],[data-theme="sand"]) .danger-button {
+  color:#9c2738!important;background:#fff0f1!important;border-color:#e6a4ac!important;
+}
+:root:is([data-theme="snow"],[data-theme="sand"]) .danger-button:hover {
+  background:#ffe3e7!important;
+}
+
+/* Os botoes de destaque precisam de texto branco. */
+:root:is([data-theme="snow"],[data-theme="sand"]) :is(
+  .primary-button,.mf-notify-button-primary
+){background:var(--lt-accent)!important;color:#fff!important;border-color:var(--lt-accent)!important}
+
+/* Impressao de relatorios segue branca independentemente do tema claro. */
+@media print {
+  :root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace .mf-admin-reports,
+  :root:is([data-theme="snow"],[data-theme="sand"]) .mf-admin-workspace .mf-admin-reports .daily-table-wrap {
+    background:#fff!important;color:#000!important;box-shadow:none!important;
+  }
+}
+
+/* 2.3.3 — correção pontual de contraste do banner de Visão geral.
+   admin-premium.css usa dourado claro, apropriado apenas no tema escuro. */
+:root:is([data-theme="snow"],[data-theme="sand"]) .admin-hero .admin-hero-side > span {
+  color: var(--lt-accent) !important;
+}
+:root:is([data-theme="snow"],[data-theme="sand"]) .admin-hero .admin-hero-side > small {
+  color: var(--lt-muted) !important;
+  opacity: 1 !important;
+}
+:root:is([data-theme="snow"],[data-theme="sand"]) .admin-hero h2 > span {
+  color: var(--lt-accent) !important;
+}
+:root:is([data-theme="snow"],[data-theme="sand"]) .admin-hero .admin-hero-chips > span {
+  color: var(--lt-accent) !important;
+}

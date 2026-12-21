@@ -8,7 +8,7 @@ export type SaleStatus = "confirmed" | "estimated";
 export interface FinanceSettings {
   /** Fixo por diária trabalhada (padrão: 10000 = R$ 100,00). */
   dailyFixedCents: Cents;
-  /** Comissão coletiva em pontos-base (1000 = 10%). */
+  /** Comissão coletiva em pontos-base (0 = desativada, 1000 = 10% histórico). */
   commissionRateBps: number;
   /** A cada quantos centavos de venda o garçom ganha bônus (padrão: 100000 = R$ 1.000,00). */
   bonusStepCents: Cents;
@@ -52,7 +52,7 @@ export interface ClosingInput {
   date: string;
   /**
    * Todos os integrantes elegíveis no momento do fechamento.
-   * A comissão coletiva é dividida entre TODOS eles, presentes ou não.
+   * A participação na comissão depende da configuração requirePresence (se a taxa estiver ativa).
    */
   members: ClosingMemberInput[];
   /**
